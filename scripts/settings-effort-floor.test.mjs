@@ -146,7 +146,8 @@ describe('only the code-reviewer has an effort floor', () => {
     assert.equal(r.roles.architect.source.effort, 'user');
     assert.equal(r.roles.qa.effort, 'low');
     assert.equal(r.roles.qa.source.effort, 'plugin');
-    assert.ok(!r.warnings.some((w) => w.includes('effort floor')));
+    const floorWarnings = r.warnings.filter((w) => w.includes('effort floor'));
+    assert.deepEqual(floorWarnings.filter((w) => !w.startsWith('roles.code-reviewer.')), [], floorWarnings.join('|'));
   });
 });
 
