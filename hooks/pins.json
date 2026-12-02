@@ -13,7 +13,7 @@
     "hooks/lib/rule-runner.mjs": "0d4547ccfd459ad419e41e33b16a41f360c5fd8b97458ff594653f80ed8782a0",
     "hooks/lib/snapshot.mjs": "ff5dcb5632ed8e52ca32d80ea6c42647fdd7fe9acda7736bbe30d55bee684980",
     "hooks/lib/worktree-main.mjs": "8c5e51d81a3903fe7b67b5f1f5dbdb6904bfb8f27fce315c4dfbc49fe0172ab6",
-    "hooks/rules/cap.mjs": "ef7d4d8fd395c2330f9e82c7e09f39b60ba7677c256f18752f72f2fed1acc16f",
+    "hooks/rules/cap.mjs": "1e13d29f8395fd82a5e987d28c2371dd9e23073ec36cc512bab68e47fa419957",
     "hooks/rules/dotenv.mjs": "7de0dc198673de65a68590c5b81bbb4763e7b3bfdde2377f7e6037b793f833c0",
     "hooks/rules/self-protect.mjs": "f4a00e0cb96e1d23d6992b5b8c4baeeba54bfc3ee42f203cec4df241ce334069",
     "hooks/manifests/cache-tax.json": "c596ed897b7d66be69c803474ba12e41dd339bd1017f120a01ae37d38d504852",

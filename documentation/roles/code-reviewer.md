@@ -12,7 +12,7 @@ Rui, the code reviewer, reads the finished branch diff and checks that it matche
 ## Technical details
 - Agent file: `agents/code-reviewer.md`
 - Default name: Rui
-- Model: opus. Effort: high. Protected Role: it never runs below opus. Set the model with `roles.<role>.model` in `/aico:settings`.
+- Model: opus. Effort: medium (high on a high-risk run). Protected Role: it never runs below opus. Set the model with `roles.<role>.model` in `/aico:settings`.
 - Tools: Read, Grep, Glob, Skill, Write, Bash
 - Inputs: the Input Handoffs named in the dispatch. Output: one Handoff file at the Output path.
 - Writes an ordinary Handoff; each blocking finding has an ID such as `R-2`. Depth follows the touched paths. It is the only code reviewer: there is no second reviewer. Below high risk it also runs the security checklist when Security is skipped. See [Review](../concepts/review.md).
