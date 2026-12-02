@@ -6,14 +6,14 @@ import { normalizePath } from '../lib/paths.mjs';
 const RULE = 'self-protect.M-SEC1';
 const MESSAGE = 'aico guard self-protect.M-SEC1: plugin and settings files are protected; change them through the settings console.';
 const RECORD_MESSAGE = 'run records are written by aico scripts only';
-const RECORD_WORDS = ['guard.jsonl', 'forms.jsonl', 'run-state.jsonl', 'lead-result.txt'];
-const RECORD_SHAPE = /\/\.company\/work\/(?:[^/]+\/)+(?:(?:guard|forms|run-state)\.jsonl|lead-result\.txt)$/;
+const RECORD_WORDS = ['guard.jsonl', 'forms.jsonl', 'run-state.jsonl', 'lead-handover.jsonl', 'lead-result.txt'];
+const RECORD_SHAPE = /\/\.company\/work\/(?:[^/]+\/)+(?:(?:guard|forms|run-state|lead-handover)\.jsonl|lead-result\.txt)$/;
 const ANSWER_REASON = 'the CEO answer hook runs from the harness only, not from a shell (CEO answer)';
 const ANSWER_MESSAGE = `aico guard ${RULE}: ${ANSWER_REASON}`;
 const RELAY_WORD = /^lead-relay(?:\.mjs)?$/;
 const ANSWER_TEXT = /lead-relay[\s\S]*\b(?:answer|leadstart|leadstop|leadreset)\b|\b(?:answer|leadstart|leadstop|leadreset)\b[\s\S]*lead-relay/i;
 const SHELL_MESSAGE = `aico guard ${RULE}: ${RECORD_MESSAGE}`;
-const RECORD_TEXT = /(?:^|\/)\.company\/work\/(?:[^/]+\/)+(?:(?:guard|forms|run-state)\.jsonl|lead-result\.txt)$/;
+const RECORD_TEXT = /(?:^|\/)\.company\/work\/(?:[^/]+\/)+(?:(?:guard|forms|run-state|lead-handover)\.jsonl|lead-result\.txt)$/;
 const MAX_COMMAND_CHARS = 200000;
 const MAX_DEPTH = 3;
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
@@ -833,7 +833,9 @@ function judgeFile(ctx, tool) {
   for (const e of tool.paths) {
     if (!e || typeof e !== 'object') continue;
     for (const k of ['raw', 'expanded', 'real']) {
-      if (typeof e[k] === 'string' && insideProtected(ctx, normalizePath(e[k]))) return true;
+      if (typeof e[k] !== 'string') continue;
+      const norm = normalizePath(e[k]);
+      if (insideProtected(ctx, norm) || RECORD_TEXT.test(norm)) return true;
     }
   }
   return false;
