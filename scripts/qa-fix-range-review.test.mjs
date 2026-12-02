@@ -1,0 +1,180 @@
+// Text checks for the Fix-round code-reviewer: Fix base, fix range and effort by tier
+// (contracts: dispatch-prompt v6.1, aico-settings v4.1). Fixed repo paths only.
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.join(import.meta.dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r/g, '');
+const DISPATCH = 'skills/pipeline/references/dispatch.md';
+const FIX_ROUNDS = 'skills/pipeline/references/fix-rounds.md';
+const REVIEWER = 'agents/code-reviewer.md';
+const REVIEW = 'skills/review/SKILL.md';
+
+// Paragraphs and list items: blocks separated by a blank line, with each "- " item on its own.
+const blocks = (text) => text.split(/\n\s*\n|\n(?=- |\d+\. )/).map((b) => b.trim()).filter(Boolean);
+const withAll = (text, ...res) => blocks(text).filter((b) => res.every((re) => re.test(b)));
+
+describe('dispatch.md: the Fix base line and its recording', () => {
+  const text = read(DISPATCH);
+
+  test('the prompt template has Fix base directly after Base commit, code-reviewer at round 1 or more only', () => {
+    const lines = text.split('\n');
+    const i = lines.findIndex((l) => l.startsWith('Base commit:'));
+    assert.ok(i >= 0);
+    assert.match(lines[i + 1], /^Fix base: .*full object id/);
+    assert.match(lines[i + 1], /code-reviewer/);
+    assert.match(lines[i + 1], /round 1 or more|Round: 1 or more|round >= ?1|round ≥ ?1/i);
+    assert.match(lines[i + 2], /^Round:/);
+  });
+
+  test('the Lead records the review head right before each code-reviewer dispatch with lead-handover reviewed', () => {
+    const hits = withAll(text, /lead-handover reviewed/, /<round>|round/i, /code-reviewer/);
+    assert.ok(hits.length >= 1, 'a block names the reviewed command, the round and the code-reviewer');
+    assert.match(hits[0], /rev-parse --verify --end-of-options HEAD\^\{commit\}|--no-replace-objects/);
+  });
+
+  test('the Fix base is the reviewed id of the highest round below this one, read from the record, never from Role output', () => {
+    const hits = withAll(text, /Fix base/, /lead-handover read/, /highest round|newest earlier|round below/i);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /never[^.]*(Role|Handoff)/i);
+  });
+
+  test('Review depth runs with --since <Fix base> for a Fix-round code-reviewer', () => {
+    const hits = withAll(text, /review-depth/, /--since/, /Fix base/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits[0], /--since <Fix base>/);
+    assert.match(hits[0], /--risk <Risk tier>/);
+  });
+
+  test('a fix-range-unavailable result falls back to the round-0 depth command and a whole-run review', () => {
+    const hits = withAll(text, /fix range unavailable/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /Fix base/);
+    assert.match(hits.join('\n'), /whole run|round-0|round 0/i);
+  });
+
+  test('round 0, every other Role and a merged code-reviewer+qa Step get no Fix base', () => {
+    const hits = withAll(text, /Fix base/, /\bqa\b/, /security/);
+    assert.ok(hits.length >= 1, 'a block says qa and security are unchanged');
+    assert.match(hits.join('\n'), /unchanged|never|not sent|no `?Fix base/i);
+    assert.match(text, /round 0/i);
+    assert.match(withAll(text, /Fix base/, /merge/i).join('\n'), /merge/i);
+  });
+
+  test('the pre-filter and step-split review take the Fix base as base when it is sent', () => {
+    const hits = withAll(text, /Fix base/, /rule-check run/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /step-split review/);
+  });
+
+  test('a Fix-round code-reviewer gets its own previous Handoffs as input', () => {
+    const hits = withAll(text, /Fix base|Fix-round code-reviewer|Fix round/, /previous (round|Handoff)|own Handoff/i, /code-reviewer/);
+    assert.ok(hits.length >= 1);
+  });
+});
+
+describe('dispatch.md: code-reviewer model and effort by tier', () => {
+  const text = read(DISPATCH);
+
+  test('the code-reviewer always gets model and effort on the Agent call and a Settings line', () => {
+    const hits = withAll(text, /code-reviewer/, /always/i, /Settings:/);
+    assert.ok(hits.length >= 1);
+  });
+
+  test('tier high is exactly opus and high, also over a stored xhigh or max', () => {
+    const hits = withAll(text, /code-reviewer/, /model=opus effort=high/, /xhigh/, /max/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits[0], /high/);
+  });
+
+  test('tier low and medium use opus and the resolved effort, medium with no get JSON, high when the floor file is unreadable', () => {
+    const hits = withAll(text, /code-reviewer/, /low/, /medium/, /unreadable/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /resolved/i);
+    assert.match(hits.join('\n'), /model-floor\.json/);
+  });
+});
+
+describe('fix-rounds.md: the re-dispatch of the code-reviewer', () => {
+  const text = read(FIX_ROUNDS);
+
+  test('a re-dispatched code-reviewer reviews the fix range from the recorded Fix base', () => {
+    const hits = withAll(text, /code-reviewer/, /Fix base/, /fix range/i);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /reviewed/);
+  });
+
+  test('qa and security are re-dispatched as before', () => {
+    const hits = withAll(text, /Fix base/, /\bqa\b/, /security/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /unchanged|as before|no `?Fix base/i);
+  });
+
+  test('a broken or missing range means a whole-run re-review', () => {
+    assert.match(text, /fix range unavailable/);
+  });
+});
+
+describe('agents/code-reviewer.md: the Fix-round rules', () => {
+  const text = read(REVIEWER);
+
+  test('frontmatter keeps opus and drops effort to medium', () => {
+    const front = /^---\n([\s\S]*?)\n---/.exec(text)[1];
+    assert.match(front, /^model: opus$/m);
+    assert.match(front, /^effort: medium$/m);
+    assert.doesNotMatch(front, /^effort: (high|xhigh|max)$/m);
+  });
+
+  test('with a Fix base the judging diff is rule-check run --base <Fix base>', () => {
+    const hits = withAll(text, /Fix base/, /rule-check run --base <Fix base>/);
+    assert.ok(hits.length >= 1);
+  });
+
+  test('every previous Blocking R- row is closed or kept by ID, listed in closes and open', () => {
+    const hits = withAll(text, /Fix base/, /R-/, /closes:/, /open:/);
+    assert.ok(hits.length >= 1);
+  });
+
+  test('a new row cites only a line inside the fix range', () => {
+    const hits = withAll(text, /Fix base/, /fix range/i, /new (row|finding)/i);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /only/i);
+  });
+
+  test('round 0 and a missing or invalid Fix base keep the whole-run judging diff', () => {
+    const hits = withAll(text, /Fix base/, /Round: 0|round 0/i);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /Base commit/);
+  });
+});
+
+describe('skills/review/SKILL.md: the Fix-round review', () => {
+  const text = read(REVIEW);
+
+  test('the fix range and Fix base replace the whole-run diff, with open rows closed or kept by ID', () => {
+    assert.match(text, /Fix base/);
+    assert.ok(withAll(text, /Fix base/, /R-/, /closes:/, /open:/).length >= 1);
+  });
+
+  test('new rows cite fix-range lines only; a broken caller outside the range is named in a row that cites the range line', () => {
+    const hits = withAll(text, /Fix base/, /fix range/i, /caller/i);
+    assert.ok(hits.length >= 1);
+  });
+});
+
+describe('qa and security keep their prompts', () => {
+  test('neither agent file mentions a Fix base', () => {
+    for (const rel of ['agents/qa.md', 'agents/security.md']) {
+      assert.doesNotMatch(read(rel), /Fix base/, rel);
+    }
+    assert.match(read(REVIEWER), /Fix base/);
+  });
+
+  test('the Fix base line is not in the dispatch template of any other Role', () => {
+    const lines = read(DISPATCH).split('\n').filter((l) => /^Fix base:/.test(l));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /code-reviewer/);
+  });
+});
