@@ -4,7 +4,7 @@
     "scripts/hook-host.mjs": "2daad66b88b7deda788400e29fe9c85f21d7b7961b9fb37b75e4e76cb2d9d8ea",
     "hooks/lib/cap-effects.mjs": "619ca49f64208d83155773de982a4ea3ef38c29917684f248e46b4adf223ef08",
     "hooks/lib/deny-log.mjs": "e3fd4b2dcbbb9ad093da8438a8553f6f070cdfcf58d613d749c5d196758fffc2",
-    "hooks/lib/dep-hashes.mjs": "f31204624b25ff6cf0ddcb78f32c31c648e0aa68ac0c8311b5670f4806b564eb",
+    "hooks/lib/dep-hashes.mjs": "3e3a5ebfe9d484a28cda97bcb9798076fc0a154042c8663bb44bfea8aa36ddc7",
     "hooks/lib/dep-pins.mjs": "26593dd7af754467f7369e87c4e0d32c1de93469fca9a2ce79a6e835e0cf771c",
     "hooks/lib/event.mjs": "c686ba03dceed796842974309bd9c18db3185f1e5119658f4db08773190d30b3",
     "hooks/lib/mods-defaults.mjs": "472436b346eb5178a51bcf0ad12e69baf9d51126c10aac239b80148d36971ec2",
