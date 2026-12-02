@@ -10,13 +10,14 @@ const REPO = path.resolve(import.meta.dirname, '..');
 const read = (rel) => JSON.parse(fs.readFileSync(path.join(REPO, rel), 'utf8'));
 const rows = () => read('hooks/rules.json');
 
-test('the rule table holds exactly the four kept guard rows', () => {
+test('the rule table holds exactly the five kept guard rows', () => {
   const ids = rows().map((r) => `${r.event}:${r.rule}`).sort();
   assert.deepEqual(ids, [
     'PreToolUse:cap.M1',
     'PreToolUse:dotenv.M-SEC1',
     'PreToolUse:self-protect.M-SEC1',
-    'SubagentStop:cap.M1'
+    'SubagentStop:cap.M1',
+    'SubagentStop:cap.M2'
   ]);
 });
 

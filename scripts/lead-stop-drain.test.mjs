@@ -1,6 +1,6 @@
 // Tests: Lead stop blocks while its Steps still run (bug: handover with background builders open left the Lead in the list).
 // A SubagentStop for aico:project-manager with an open sub (start without stop, newer than the 12 h stale cutoff) in its
-// run is blocked once with a reason naming: poll the Output paths, run step-close, then hand over. No open sub, a stale
+// run is blocked once with a reason naming: poll the Output paths, run step-close for finished Steps, then end with the STATUS block. No open sub, a stale
 // or closed sub, no run or another agent type is not blocked. stop_hook_active true is never blocked (no re-block loop).
 // Docs: agents/project-manager.md and skills/pipeline/SKILL.md carry the drain rule line.
 // Runs the shipped SubagentStop rules through the real host, so the fix may live in any rule module.
@@ -47,7 +47,7 @@ const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
 
 describe('Lead SubagentStop drain', () => {
-  test('open sub: blocks with a reason naming Output paths, step-close and handover', async () => {
+  test('open sub: blocks with a reason naming Output paths, step-close and the STATUS block', async () => {
     const fx = await boot();
     fx.sub('start', '000000000001', 30 * 1000);
     const r = fx.stop();
@@ -55,7 +55,20 @@ describe('Lead SubagentStop drain', () => {
     assert.ok(blocked(r), `expected a block, got: ${r.out} ${r.err}`);
     assert.match(r.json.reason, /Output/);
     assert.match(r.json.reason, /step-close/);
-    assert.match(r.json.reason, /hand ?over/i);
+    assert.match(r.json.reason, /STATUS/);
+    assert.doesNotMatch(r.json.reason, /hand ?over/i);
+    assert.match(r.json.reason, /^aico guard cap\.M2:/);
+  });
+
+  test('a drain block has its own rule id and never emits the cap toast', async () => {
+    const fx = await boot();
+    fx.sub('start', '000000000001', 30 * 1000);
+    const r = fx.stop();
+    assert.ok(blocked(r));
+    assert.ok(!/context cap/i.test(r.json.systemMessage ?? ''), `cap toast leaked: ${r.json.systemMessage}`);
+    const denies = fs.existsSync(fx.env.deniesFile) ? fs.readFileSync(fx.env.deniesFile, 'utf8') : '';
+    assert.ok(!denies.includes('"cap.M1"'), 'a drain block must not count as a cap.M1 deny');
+    assert.ok(denies.includes('"cap.M2"'), 'the drain block is logged under cap.M2');
   });
 
   test('open sub with another one closed: still blocks', async () => {
@@ -107,10 +120,10 @@ describe('Lead SubagentStop drain', () => {
 describe('drain rule in the docs', () => {
   const RULE = /drain/i;
   for (const rel of ['agents/project-manager.md', 'skills/pipeline/SKILL.md']) {
-    test(`${rel} says to drain running Steps before STATUS handover`, () => {
+    test(`${rel} says to drain running Steps before the STATUS block`, () => {
       const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
-      const line = text.split('\n').find((l) => RULE.test(l) && /STATUS:? handover/i.test(l) && /running/i.test(l));
-      assert.ok(line, `${rel}: no line with drain + running + STATUS handover`);
+      const line = text.split('\n').find((l) => RULE.test(l) && /STATUS/.test(l) && /running/i.test(l));
+      assert.ok(line, `${rel}: no line with drain + running + STATUS`);
     });
   }
 });
