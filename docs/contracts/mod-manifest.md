@@ -43,7 +43,7 @@ Mod file to manifest: a mod file `mods/<id>.ts` or `mods/<id>.tsx` maps to `hook
 - Switchboard: one row per manifest, guards and gates read-only with the words `locked on`; a saver row shows its switch. It writes only through `settings.mjs` (`aico-settings`), never a second switch file.
 
 ## Release 1 manifests
-Guards (kind `guard`): `cap` (rule `cap.M1`), `dotenv` (`dotenv.M-SEC1`), `self-protect` (`self-protect.M-SEC1`). Savers (kind `saver`): `cache-tax` (the existing Cache Tax mod, `mods/cache-tax.tsx`, title `Cache clock`, switch `mods.cache_tax.enabled`; view only), `switchboard` (view only), `savings` (view only), `savvy`, `reflect` (existing). Gates (kind `gate`): `plan-gate`, `fresh-step`, `reprompt-gate` (existing, unchanged behaviour).
+Guards (kind `guard`): `cap` (rules `cap.M1`, and `cap.M2` from context-guard v3.2), `dotenv` (`dotenv.M-SEC1`), `self-protect` (`self-protect.M-SEC1`). Savers (kind `saver`): `cache-tax` (the existing Cache Tax mod, `mods/cache-tax.tsx`, title `Cache clock`, switch `mods.cache_tax.enabled`; view only), `switchboard` (view only), `savings` (view only), `savvy`, `reflect` (existing). Gates (kind `gate`): `plan-gate`, `fresh-step`, `reprompt-gate` (existing, unchanged behaviour).
 
 ## Error cases
 | Case | Result |
