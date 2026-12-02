@@ -178,3 +178,46 @@ describe('qa and security keep their prompts', () => {
     assert.match(lines[0], /code-reviewer/);
   });
 });
+
+// Fix round 1 (reviewer R-1, security R-1): Fix base only from this session's own reviewed call.
+describe('Fix round 1: refused reviewed set and own-session Fix base', () => {
+  const RESUME = 'skills/pipeline/references/lead-resume.md';
+  const HANDOVER = 'skills/pipeline/references/lead-handover.md';
+
+  test('dispatch.md routes refused: reviewed set to no Fix base for the rest of the session', () => {
+    const hits = withAll(read(DISPATCH), /refused: reviewed set/, /Fix base/);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /rest of the session|for the session|remaining (rounds|session)/i);
+    assert.match(hits.join('\n'), /no `?Fix base/i);
+  });
+
+  test('dispatch.md says the Fix base comes only from the session\'s own reviewed call', () => {
+    const hits = withAll(read(DISPATCH), /Fix base/, /reviewed/, /session's own|own session's|own-session|this session's|own `?lead-handover reviewed|own reviewed call/i);
+    assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /only/i);
+  });
+
+  for (const [name, rel] of [['fix-rounds.md', FIX_ROUNDS], ['lead-resume.md', RESUME]]) {
+    test(`${name} says the same: own-session reviewed call only, refused: reviewed set means none`, () => {
+      const t = read(rel);
+      assert.ok(withAll(t, /Fix base/, /reviewed/, /session's own|own session's|own-session|this session's|own `?lead-handover reviewed|own reviewed call/i).length >= 1, 'own-session rule');
+      assert.ok(withAll(t, /refused: reviewed set/).length >= 1, 'refused: reviewed set');
+    });
+  }
+
+  test('lead-handover.md Step groups names <Fix base> for step-split review, not the Base commit alone', () => {
+    const t = read(HANDOVER);
+    const group = /## Step groups([\s\S]*?)(?=\n## )/.exec(t)[1];
+    const review = group.split('\n').find((l) => /step-split review/.test(l));
+    assert.ok(review, 'review line');
+    assert.match(review, /<Fix base>/);
+    assert.doesNotMatch(review, /with the Base commit and no `--risk`/);
+  });
+
+  test('lead-handover.md after a hand-over gives the resumed Lead the Fix base rule', () => {
+    const t = read(HANDOVER);
+    const sec = /## Every run after a hand-over([\s\S]*?)(?=\n## )/.exec(t)[1];
+    assert.match(sec, /Fix base/);
+    assert.match(sec, /reviewed/);
+  });
+});
