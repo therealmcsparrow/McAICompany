@@ -34,7 +34,11 @@ const stepBlock = () => blocks(skillOnly).find(l => l.some(x => x.startsWith('Ou
 
 test('the pipeline dispatch block follows the canonical order', () => {
   assert.ok(stepBlock(), 'pipeline has a dispatch block');
-  assert.deepEqual(keys(stepBlock()), PIPELINE_ORDER);
+  // Fix base is optional (code-reviewer, round 1 or more, dispatch-prompt v6.1): directly after Base commit.
+  const got = keys(stepBlock());
+  const f = got.indexOf('Fix base');
+  if (f >= 0) { assert.equal(got[f - 1], 'Base commit'); got.splice(f, 1); }
+  assert.deepEqual(got, PIPELINE_ORDER);
 });
 
 test('the golden dispatch step keeps the canonical key order', () => {
