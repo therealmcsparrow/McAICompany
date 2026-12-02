@@ -26,6 +26,7 @@ Load `references/dispatch.md` at the first dispatch: the fixed prompt, Base comm
   - The file is complete when it exists, is non-empty and is unchanged in size across one more short sleep. If not, loop again in a new call (re-check).
   - Overall limit: about 25 minutes, about 10 poll calls; re-check polls count. Then the Step is lost: end with `STATUS: blocked` and `reason: Step <NN> lost without step-close`; do not run `step-close` and do not dispatch a fresh Step.
   - Parallel Steps: poll every Output path in the same loop, wait for all of them, then run `step-close` for each.
+  - Drain running Steps before any STATUS handover; a Lead stop with Steps running is blocked.
   - Helper Lead: it has no Output path and no file to poll; its `STATUS` block is its result. If it came back without one, never spawn a second helper Lead (no second try): end with `STATUS: blocked` and `reason: helper Lead lost`; main shows the reason and stops; the CEO resumes.
 - After the Output file appears, run `step-close`; no hand-run lint, ledger or commit.
 

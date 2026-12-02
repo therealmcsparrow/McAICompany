@@ -337,7 +337,8 @@ export async function normalize(raw, ctx) {
     stopHookActive: name === 'SubagentStop' && typeof raw.stop_hook_active === 'boolean' ? raw.stop_hook_active : null
   };
   const leadSpawn = session === 'lead' && name === 'PreToolUse' && tool !== null && (tool.name === 'Agent' || tool.name === 'Task');
-  if ((usage.state === 'read' && usage.total >= FAST_FLOOR) || usage.state === 'error' || leadSpawn) {
+  const leadStop = name === 'SubagentStop' && isLeadAgent;
+  if ((usage.state === 'read' && usage.total >= FAST_FLOOR) || usage.state === 'error' || leadSpawn || leadStop) {
     try { event.run = (ctx.resolveRun ? await ctx.resolveRun(event, root) : null) ?? null; } catch { event.run = { error: true }; }
   }
   for (const e of tool ? tool.paths : []) {

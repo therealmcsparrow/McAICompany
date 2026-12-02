@@ -14,7 +14,8 @@ const STEP_REASON = 'aico context cap: this Step reached the hand-over point. Wr
 const STOP_REASON = 'aico context cap: this Step was refused tools at the hand-over point. If your Handoff is not written yet, write it now with status: handover to your Output path. Then end.';
 const FREEZE_REASON = 'aico context cap: the Lead Handoff is written. End your turn now, call no tool, with these lines: STATUS: handover; the handoff line below; next: <what the next Lead session does first>. Every tool is refused.';
 const FROZEN_REASON = 'aico context cap: this Lead agent is frozen. Every tool is refused. End your turn now with these lines: STATUS: handover; the handoff line below; next: <what the next Lead session does first>.';
-const WAIT_REASON = `${RULE}: a Step is still running. Wait for it to finish before you dispatch another.`;
+const DRAIN_REASON = `${RULE}: Steps are still running. Poll their Output paths, run step-close for each finished one, then hand over.`;
+const WAIT_REASON =`${RULE}: a Step is still running. Wait for it to finish before you dispatch another.`;
 const ROLE_SPAWN_REASON = `${RULE}: a Role never spawns the Lead.`;
 const LEAD_BG_REASON = `${RULE}: the Lead dispatches Roles in the foreground.`;
 const MAIN_BG_REASON = `${RULE}: main runs the Lead in the foreground.`;
@@ -113,9 +114,11 @@ export function judge(event, snapshot) {
   return event.session === 'step' ? judgeStep(event, event.run) : judgeLead(event, event.run);
 }
 
-// SubagentStop: block once when this Step was refused tools and has no Handoff on record.
+// SubagentStop: block the Lead while its Steps still run; block a Step once when it was refused tools and has no Handoff on record.
+// The host never re-blocks when stop_hook_active is true.
 export function judgeStop(event) {
   const run = isObj(event) ? event.run : null;
+  if (isObj(run) && event.agentType === 'aico:project-manager' && run.stepRunning === true) return deny(DRAIN_REASON);
   if (!isObj(run) || !isObj(run.agent) || typeof event.agentKey !== 'string') return { v: 'allow' };
   if (run.agent.deny === true && run.agent.handoff !== true) return deny(STOP_REASON);
   return { v: 'allow' };

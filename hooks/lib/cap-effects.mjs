@@ -83,7 +83,12 @@ export async function resolveRun(event, root, now = Date.now()) {
   let stepRunning;
   try {
     frozen = lh.loadRecord(dir).some((e) => e.ev === 'handover' && e.trigger === 'context' && e.session === event.sessionKey);
-    stepRunning = rs.show(base, slug, { now }).subs.some((s) => s.start !== null && s.stop === null);
+    // Open = start without stop, newer than the dashboard's 12 h cutoff (inflightOf in scripts/dashboard-data.mjs).
+    stepRunning = rs.show(base, slug, { now }).subs.some((s) => {
+      if (s.start === null || s.stop !== null) return false;
+      const t = Date.parse(s.start);
+      return !Number.isNaN(t) && now - t <= 12 * 3600 * 1000;
+    });
   } catch {
     // An active run whose state cannot be read is not "no run": the cap rule fails closed on it.
     return { error: true, slug, folder: dir };
