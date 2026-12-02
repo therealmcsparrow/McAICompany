@@ -13,7 +13,7 @@ Context cap: <cap> handover <handover>
 Role skills: <names | none>   # every Role: from the --status lines of §1.19
 Risk tier: <low | medium | high: feature and fix from tier-set.mjs (references/tier-path.md); other Playbooks from the Brief; forced high for auth, payments, personal data, migrations or a Contract change>
 Base commit: <full object id (40 or 64 hex) the Step's range is cut from; reviewers diff against it>
-Fix base: <full object id; code-reviewer only, Round: 1 or more, from lead-handover read; omit the line otherwise>
+Fix base: <full object id; code-reviewer only, Round: 1 or more, from this session's own `lead-handover reviewed` call; omit the line otherwise>
 Round: <0 up to pipeline.fix_rounds>
 Review depth: <full | standard>   # code-reviewer only (the fresh-reviewer gets none)
 Input Handoffs: <paths, or "none: first Step" + the CEO's request verbatim>

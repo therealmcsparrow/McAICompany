@@ -35,10 +35,21 @@ describe('dispatch.md: the Fix base line and its recording', () => {
     assert.match(hits[0], /rev-parse --verify --end-of-options HEAD\^\{commit\}|--no-replace-objects/);
   });
 
-  test('the Fix base is the reviewed id of the highest round below this one, read from the record, never from Role output', () => {
-    const hits = withAll(text, /Fix base/, /lead-handover read/, /highest round|newest earlier|round below/i);
+  test('the Fix base is the reviewed id of the newest earlier round, from the own-session reviewed call, never from Role output', () => {
+    const hits = withAll(text, /Fix base/, /lead-handover reviewed/, /highest round|newest earlier|round below/i);
     assert.ok(hits.length >= 1);
+    assert.match(hits.join('\n'), /own `?lead-handover reviewed/i);
     assert.match(hits.join('\n'), /never[^.]*(Role|Handoff)/i);
+  });
+
+  test('R-8: no Fix base text in dispatch.md, template line included, names lead-handover read as the source', () => {
+    const lines = text.split('\n').filter((l) => /Fix base/.test(l));
+    assert.ok(lines.length >= 2, 'template line and Fix base paragraph');
+    for (const l of lines) {
+      assert.doesNotMatch(l, /lead-handover read|from `?read`?\b/, l.slice(0, 80));
+    }
+    const tpl = text.split('\n').find((l) => l.startsWith('Fix base:'));
+    assert.match(tpl, /lead-handover reviewed/, 'template names the own-session reviewed call');
   });
 
   test('Review depth runs with --since <Fix base> for a Fix-round code-reviewer', () => {
