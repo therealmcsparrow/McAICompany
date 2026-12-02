@@ -105,7 +105,9 @@ describe('reviewed refuses hostile arguments and appends nothing', () => {
       const fx = fixture();
       const r = reviewed(fx, '1', bad);
       assert.equal(r.code, 3, r.out);
-      assert.match(r.out, /^refused: bad base/);
+      // contract lead-handoff: any control character (Cc/Cf/Zl/Zp) is refused as "argument is not accepted"
+      const want = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(bad) ? /^refused: argument is not accepted/ : /^refused: bad base/;
+      assert.match(r.out, want);
       assert.ok(!fs.existsSync(fx.file), 'nothing appended');
     });
   }
