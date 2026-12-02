@@ -16,7 +16,7 @@ Guards stop accidents, not a determined attacker. They block common mistakes, su
 ### The three guards
 | Guard | What it refuses |
 |---|---|
-| `cap` (`cap.M1`) | Tools past the freeze point, 162000 tokens at the default cap of 180000. A Step may then only write its Handoff and one findings ledger. The Lead ends with `STATUS: handover` at 162000 and every tool is refused at 180000. Main is never capped, but in a run it may start only the Lead, and a Role may never start one. See [Context budget](context-budget.md). |
+| `cap` (`cap.M1`, `cap.M2`) | `cap.M2` blocks the Lead's stop once while a Step is still running, so the Lead collects it first. `cap.M1`: tools past the freeze point, 162000 tokens at the default cap of 180000. A Step may then only write its Handoff and one findings ledger. The Lead ends with `STATUS: handover` at 162000 and every tool is refused at 180000. Main is never capped, but in a run it may start only the Lead, and a Role may never start one. See [Context budget](context-budget.md). |
 | `.env` (`dotenv.M-SEC1`) | Tool calls that touch `.env` and `.env.<x>`, except `.env.example`, `.env.sample` and `.env.template`. A shell command is checked for `.env` only. |
 | `self-protect` (`self-protect.M-SEC1`) | Writes to aico's own settings, hooks and pins by a file tool, and writes to the run records (`guard.jsonl`, `forms.jsonl`, `run-state.jsonl`) by a file tool or a shell command. It is hygiene against a model that follows the rules, not a sandbox. |
 

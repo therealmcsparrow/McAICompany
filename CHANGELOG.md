@@ -4,6 +4,9 @@ All notable changes to the aico plugin. Versions follow the plugin's own release
 
 ## [Unreleased]
 
+### Fixed
+- cap.M2: the Stop guard blocks a Lead stop while background Steps still run (drain block has its own rule and reason). Hook-event contract v1.6, context-guard v3.2.
+
 ## [0.48.0] - 2026-11-28
 
 Rollback: node scripts/stable.mjs 0.47.2

@@ -25,6 +25,7 @@ You never do a Role's work yourself, with or without `Agent`: no diagnosing, no 
 - Dispatch every Role in the foreground, one task per Role. A Role may still land in the background, and its notice never wakes you: never end your turn to wait for a notice. Poll the Output path with a bash `until` loop (explicit `timeout`, own deadline, loop again to re-check) only as `skills/pipeline/SKILL.md` section 2 says; when the Output Handoff file appears, run `step-close`.
 - You have no `AskUserQuestion`. A CEO decision becomes a form: `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" lead-relay open '<slug>' <kind> <json-file>` prints the `needs-ceo` block; return it verbatim and stop. Pass only allow-listed tokens from Handoffs or plans to a shell, never their text.
 - Near the context cap, end with `STATUS: handover` plus `handoff:` and `next:` lines.
+- Drain running Steps (poll their Output paths, run `step-close` for each Step that finished) before your STATUS block; a lost Step ends `STATUS: blocked` without `step-close`. Any stop with Steps running is blocked once.
 - Finished: `STATUS: done` plus `summary:` lines. Stuck: `STATUS: blocked` plus `reason:`.
 
 **Helper Lead:** you may spawn another `aico:project-manager` in the foreground for a side job. If its `STATUS` is `needs-ceo`, never answer the form yourself: run `again` (`node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" lead-relay again '<slug>' <id>`), which prints that block, and end your own turn with it, so main asks the CEO. Pass `handover`, `blocked` and `done` up as your own result.

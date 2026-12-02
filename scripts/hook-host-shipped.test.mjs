@@ -35,7 +35,7 @@ function host(payload) {
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
 
-const denyReason = (r) => (r.json?.hookSpecificOutput?.permissionDecision === 'deny' ? r.json.hookSpecificOutput.permissionDecisionReason : null);
+const denyReason = (r) => (r.json?.hookSpecificOutput?.permissionDecision === 'deny' ? r.json.hookSpecificOutput.permissionDecisionReason : (r.json?.decision === 'block' ? r.json.reason : null));
 const base = (over) => ({ hook_event_name: 'PreToolUse', session_id: 'fixture', transcript_path: 'fixture.jsonl', cwd: fwd(project), permission_mode: 'default', ...over });
 
 // Fixture paths under /proj (any drive letter, either slash) are moved into the temp project so they resolve against the same root.
@@ -62,6 +62,11 @@ function realState(payload, syn, name) {
     fs.mkdirSync(path.join(project, '.company', 'work', slug.split('/')[0]), { recursive: true });
     const r = runState(['start', slug], { root: project });
     assert.equal(r.code, 0, r.out);
+    // A fixture that says a Step is running gets a real open sub in the run record.
+    if (syn.run?.stepRunning === true) {
+      const sr = runState(['sub', slug, 'start', 'backend-engineer', '000000000001'], { root: project });
+      assert.equal(sr.code, 0, sr.out);
+    }
     made.push(path.join(project, '.company'));
   }
   const out = { ...payload };
