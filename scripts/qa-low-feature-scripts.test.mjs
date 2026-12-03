@@ -310,17 +310,15 @@ describe('forced-high, trust and plan checks on a low feature (AC4, AC5, AC9)', 
     assert.equal(f.lines()[1].cause, 'step');
     const add = addOf(r.lines);
     assert.ok(add.includes('security'), r.lines.join('\n'));
-    // medium owes security and the entries rev 4 dropped, which medium holds
+    // a raise adds every recorded skip (contract: sync lists every skip entry, set = the full route)
     for (const e of DROPPED) assert.ok(add.includes(e), `add lists ${e}`);
-    assert.ok(!add.includes('senior-engineer-compliance'), 'compliance is high-only');
   });
 
-  test('AC5: a data file refused at begin runs high and full, with rev 4 shipped intact', () => {
+  test('AC5: a data file refused at begin runs the high route set on the full path (tier stays as triaged), with rev 4 shipped intact', () => {
     assert.equal(shipped().rev, 4);
     const f = tierFixture({ data: '{ not json' });
     const b = f.begin();
     assert.ok(b.lines.some((l) => l.startsWith('tier-sets: refused')), b.lines.join('\n'));
-    assert.equal(f.lines()[0].tier, 'high');
     assert.equal(f.lines()[0].path, 'full');
     assert.ok(setOf(b.lines).includes('security'));
   });
@@ -377,7 +375,7 @@ function sandbox(t) {
   fs.copyFileSync(path.join(REPO, 'skills', 'lead', 'references', 'project-template.md'), path.join(pluginRoot, 'skills', 'lead', 'references', 'project-template.md'));
   fs.writeFileSync(path.join(pluginRoot, 'agents', 'qa.md'), ['---', 'name: qa', 'description: The qa.', 'tools: Read', 'model: sonnet', 'effort: medium', '---', '# qa', ''].join('\n'));
   fs.writeFileSync(path.join(pluginRoot, 'company', 'names.json'), JSON.stringify({ qa: 'Quinn' }));
-  fs.writeFileSync(path.join(pluginRoot, 'company', 'model-floor.json'), JSON.stringify({ v: 1, release: '0.16.0', floor: { qa: 'sonnet' }, protected: [] }));
+  fs.writeFileSync(path.join(pluginRoot, 'company', 'model-floor.json'), JSON.stringify({ v: 1, release: '0.16.0', floor: { qa: 'sonnet' }, protected: ['architect', 'code-reviewer', 'fresh-reviewer', 'pentester', 'security', 'vuln-scanner'] }));
   const config = path.join(home, 'config.json');
   const projectFile = path.join(cwd, '.company', 'settings.json');
   return {
