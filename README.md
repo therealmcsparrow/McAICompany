@@ -45,7 +45,7 @@ Research and support
 One line per Role is in [documentation/roles](documentation/roles/README.md).
 
 ## Playbooks
-lead, feature, fix, audit, campaign, client, content, design, feedback, incident, launch, maintain, refactor, report, research, usability-test, vulnscan, pentest, reprompt, brainstorm.
+lead, feature, fix, audit, campaign, client, content, design, feedback, incident, launch, maintain, refactor, report, research, usability-test, vulnscan, pentest, reprompt, brainstorm, cooler.
 
 ## Protect .env
 Add this to `~/.claude/settings.json` so Claude cannot read or change `.env` files:

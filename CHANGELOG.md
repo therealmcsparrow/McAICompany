@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.4.0 — 2026-12-03
+- The cooler is back: `/aico:cooler [topic] [turns=N | listen]`. 2-3 random Roles chat at the water cooler, unmoderated, one line per turn; others walk up or leave. Saved as a script in `.company/cooler/` with an Overheard list; nothing is built. `/aico:brainstorm` takes a cooler file, its Overheard list as the idea.
+
 ## 1.3.1 — 2026-12-03
 - Work lists always live in `.company/`, never in the repo or `docs/`. Nits and lessons join the archive-then-remove rule. Unfixed nits from an approved Ship Gate go to `.company/nits`.
 
