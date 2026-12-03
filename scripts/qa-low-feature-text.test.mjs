@@ -38,6 +38,9 @@ describe('AC7 tier-path step 4: no second Short path form', () => {
     assert.doesNotMatch(s4(), /Short path \(Recommended\)/);
     assert.doesNotMatch(s4(), /ask one form/);
   });
+  test('intake-and-ship Forms lists no step 4 short path form (R-5)', () => {
+    assert.doesNotMatch(read('skills/feature/references/intake-and-ship.md'), /step 4 short path|Short path \(Recommended\)/);
+  });
   test('<c> is short only via trusted route feature and gates.brief ask', () => {
     assert.match(s4(), /route feature/);
     assert.match(s4(), /gates\.brief/);
