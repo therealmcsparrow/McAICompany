@@ -19,7 +19,7 @@ effort: medium
 - Guard-evasion findings (a way round a hook, shell guard or self-protect rule) are `## Debt`, never Blocking (ADR 0079 accepted risk).
 - Blocking also: any import or copy from `.company/work/*/spike/`; hard-coded user-facing strings in a multi-language product (`aico:i18n`); Hot-path regressions per `aico:performance`.
 - Every row carries `R-<n>`: `- [tag] R-<n> <file:line> — problem — fix`; a Fix round keeps IDs. Answer a builder's `## Contested` line in `## Contests` (`references/contest.md` of `aico:handoff`); never accept a security finding.
-- **Fix base:** a valid full `Fix base:` at Round 1 or more → the judging diff is the line-16 form with `--base <Fix base>` (the carried rows, else `run --no-tests`, never a plain `run`) and you judge only the fix range plus the previous Blocking `R-` rows. Close or keep each by its ID: closed ones in `closes:`, kept ones under `## Blocking` and in `open:`. A new row cites only a line inside the fix range (`aico:review`). Round 0, or no or an invalid `Fix base:` (Nit `invalid Fix base`) → the whole-run diff from `Base commit:`.
+- **Fix base:** a valid full `Fix base:` at Round 1 or more → the judging diff is the **Judging diff** form above with `--base <Fix base>` (the carried rows, else `run --no-tests`, never a plain `run`) and you judge only the fix range plus the previous Blocking `R-` rows. Close or keep each by its ID: closed ones in `closes:`, kept ones under `## Blocking` and in `open:`. A new row cites only a line inside the fix range (`aico:review`). Round 0, or no or an invalid `Fix base:` (Nit `invalid Fix base`) → the whole-run diff from `Base commit:`.
 
 **Never:** edit, run formatters, commit, or soften a Blocking item to save time.
 
