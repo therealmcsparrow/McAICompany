@@ -97,8 +97,10 @@ describe('hostile Request values are refused and leave nothing behind', () => {
   test('request of exactly 8000 characters is accepted', () => {
     const fx = fixture();
     const request = 'y'.repeat(8000);
-    const r = openWith(fx, { questions: joinQs(START_JOIN), request });
+    const qs = joinQs(START_JOIN);
+    const r = openWith(fx, { questions: qs, request });
     assert.equal(r.code, 0, r.out + r.err);
+    relay(fx, ['answer'], post(qs, 'Start new'));
     assert.equal(readJson(fx, r.id).form.request, request);
   });
 
@@ -165,8 +167,10 @@ describe('array form stays valid', () => {
 
   test('object form without a request key gives request null', () => {
     const fx = fixture();
-    const o = openWith(fx, { questions: joinQs(START_JOIN) });
+    const qs = joinQs(START_JOIN);
+    const o = openWith(fx, { questions: qs });
     assert.equal(o.code, 0, o.out + o.err);
+    relay(fx, ['answer'], post(qs, 'Start new'));
     assert.equal(readJson(fx, o.id).form.request, null);
   });
 });

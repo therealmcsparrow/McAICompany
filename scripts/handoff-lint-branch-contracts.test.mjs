@@ -180,12 +180,11 @@ rest
   assert.equal(lintCite(file, 'padded v1.0').code, 0);
 });
 
-test('a Contract file over the 64 KiB size limit is refused even with a valid header', () => {
+test('a Contract file over 64 KiB with a valid header is indexed and a cite of it passes', () => {
   const file = product({ 'billing-api': '1.0' });
   addContract(file, 'huge.md', `# Contract: huge v1.0\n${'x'.repeat(64 * 1024 + 10)}`);
-  const bad = lintCite(file, 'huge v1.0');
-  assert.equal(bad.code, 1, bad.out);
-  assert.match(bad.out, /is not a Contract/);
+  const ok = lintCite(file, 'huge v1.0');
+  assert.equal(ok.code, 0, ok.out);
   assert.equal(lintCite(file, 'billing-api v1.0').code, 0);
 });
 

@@ -104,13 +104,13 @@ test('AC7: a Contract file over 64 KiB reads its header version, cite x v9.1 pas
   assert.ok(!/is not a Contract|stale/.test(r.out), r.out);
 });
 
-test('AC8: a stale cite x v9.0 against a large file gives the same mismatch message as a small-file control', () => {
+test('AC8: a stale cite x v9.2 against a large file gives the same mismatch message as a small-file control', () => {
   const bigFile = product({ 'x.md': large('# Contract: x v9.1') });
   const small = product({ 'x.md': '# Contract: x v9.1\n\nbody\n' });
-  const control = lintCite(small, 'x v9.0');
+  const control = lintCite(small, 'x v9.2');
   assert.equal(control.code, 1, control.out);
-  assert.match(control.out, /contracts cite x v9\.0 is stale, current v9\.1/);
-  const r = lintCite(bigFile, 'x v9.0');
+  assert.match(control.out, /contracts cite x v9\.2 is stale, current v9\.1/);
+  const r = lintCite(bigFile, 'x v9.2');
   assert.equal(r.code, 1, r.out);
   assert.equal(r.out, control.out);
 });
