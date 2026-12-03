@@ -1,15 +1,5 @@
 .superpowers/
 node_modules/
-# global gitignore excludes these; this repo needs them
-!/docs/
-!/docs/*
-!/scripts/
-!/scripts/*
-!/tests/
-!/tests/*
-# the host writes this into the plugin root on every --plugin-dir start
-/tsconfig.json
-
 # per-run reprompt folders hold CEO text and stay local
 .company/work/
 tmp/

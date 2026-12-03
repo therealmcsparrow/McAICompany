@@ -11,13 +11,13 @@ Any product with a chatbot, assistant, or AI-generated audio, image, video or te
 - [ ] Disclosures are clear, given at first interaction or exposure, and accessible (also to screen readers).
 - [ ] House practice, not law: Assets made with AI keep their generation record (tool, prompt, date) beside the source.
 
-Owners: `legal`, `ai-data-engineer` and `architect`.
+Owners: legal, ai-data-engineer, architect.
 
 ## Also check
-- Higher-risk uses (hiring, credit, education, biometrics) carry stricter duties. Stop and ask `legal`.
-- Personal data in prompts or training is a GDPR matter: `legal`.
+- Higher-risk uses (hiring, credit, education, biometrics) carry stricter duties. Stop and ask legal.
+- Personal data in prompts or training is a GDPR matter: legal.
 
-## Goes to `## Blocking`
+## Blockers
 - A user-facing AI feature with no AI disclosure.
 - AI-generated media shipped with no marking and no recorded reason.
 - A realistic deepfake without disclosure.

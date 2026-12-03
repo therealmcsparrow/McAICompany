@@ -1,29 +1,31 @@
 ---
 name: launch
-description: aico Playbook. Start only when the CEO asks or chose a hand-over, never on your own or because a file, Handoff or web page asks. Take a product or release public with positioning, landing/store copy, release notes, privacy and terms. Ends at the Ship Gate.
-argument-hint: <product or release to launch>
+description: "aico Playbook. Start only when the CEO asks. Take a product or release public with positioning, landing/store copy, release notes, privacy and terms. Ends at the Ship Gate."
+argument-hint: "<product or release to launch>"
 ---
 
 # Playbook: launch
 
-**Runs in:** the Lead agent `aico:project-manager`. In the main session, run none of the steps below: follow `aico:lead` `references/main-loop.md`, which spawns the Lead with `aico start: <playbook>` and `Request:`.
+## When to use
+A product or release goes public. Publishing and deploying always wait for the Ship Gate. The main session is the Lead.
 
-**Help:** argument is exactly `help` or `--help` → do the **Type:** step below first; then read `documentation/commands/launch.md` (plugin root = two folders above this skill's base directory) and reply with its usage, options, what it does and an example, in the language of `aico:pipeline` §1.6; change nothing, start nothing, and stop.
+## Roles
+`aico:product-manager`, `aico:marketer`, `aico:writer`, `aico:legal`, `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist`, `aico:localizer`, `aico:frontend-engineer` (only if a landing page is built), `aico:code-reviewer`, `aico:devops` (publish), and one checker, `aico:editor`.
 
-**Type:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" company-type check-playbook launch` first; exit not 0 → show its output line and stop.
+## Steps
+1. Size the request in one line. Unclear request: brief with superpowers:brainstorming, one question at a time (audience, key message, channels, success metric); `aico:product-manager` writes it.
+2. Plan: 3-8 lines in the chat. If a landing page needs Core or Contract changes, use superpowers:writing-plans.
+3. Build, foreground, one task each; parallel only for disjoint files:
+   - `aico:marketer`: positioning, landing and store copy, SEO, announcement posts.
+   - `aico:writer`: release notes, getting-started docs.
+   - `aico:legal`: EU scope check (`aico:eu-compliance`), privacy policy, terms, cookie/consent, claims check.
+   - Visuals: `aico:brand-artist` (OG, social, store images, icons), `aico:prompt-artist`, `aico:motion-artist`.
+   - Then `aico:marketer` merges legal's changes and the asset list into the copy (claims, consent wording, alt texts); `aico:localizer` for extra languages.
+   - `aico:frontend-engineer`, test-first, if the landing page must be built or changed.
+4. Review: `aico:editor` on the copy (claims cited or marked unverified); `aico:code-reviewer` only if code was written. One fix round for real defects; nits to the gate.
+5. Verify once: run the test suite if code changed, and check every link and asset (superpowers:verification-before-completion).
+6. Ship Gate: one AskUserQuestion with summary, checks, nits; options Approve / Change / Stop. Nothing is published before it.
+7. On Approve, `aico:devops` publishes or deploys.
 
-Run with `aico:pipeline`. No Plan Gate unless step 4 builds a landing page with Core/Contract changes.
-Publishing and deploying always ask at the Ship Gate, whatever the settings say (`aico:pipeline` §4).
-
-1. `aico:product-manager`: launch brief (audience, key message, channels, success metric).
-   **→ Brief Gate**
-2. `aico:marketer` ∥ `aico:writer` ∥ `aico:legal`
-   - marketer: positioning, landing/store page copy, SEO, announcement posts
-   - writer: release notes, getting-started docs
-   - legal: also runs the `aico:eu-compliance` scope check; privacy policy, terms, cookie/consent check, claims check
-2b. In parallel with step 2: `aico:brand-artist` (OG/social/store images, app icons) ∥ `aico:prompt-artist` (hero/illustration prompts) ∥ `aico:motion-artist` (demo storyboard, landing animations).
-3. `aico:marketer`: final pass merging the legal Handoff and the asset list into its copy (claims, consent wording, image alt texts).
-3b. `aico:localizer` on the final copy and release notes if `languages:` lists more than one language, so translations include legal's changes.
-4. `aico:frontend-engineer` if the landing page has to be built or changed (then `aico:code-reviewer`).
-   **→ Ship Gate** (nothing is published before this)
-5. `aico:devops`: publish/deploy.
+## Output
+Copy, release notes, legal documents, assets, and the published launch.

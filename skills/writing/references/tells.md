@@ -1,6 +1,6 @@
 # Tells
 
-One entry per rule id of the scanner catalog. Each says what the tell looks like, how to fix it, and gives a before and after. An after never adds a fact the before lacks; where the fix needs one, it shows a placeholder in angle brackets, such as `<measured figure>`, for the writer to fill from a real source or to cut the claim. W = word or phrase, S = structure. Only S04, S05 and S07 may be kept after a reread, and `## Did` says why; every other hit gets rewritten.
+Each entry says what the tell looks like, how to fix it, and gives a before and after. An after never adds a fact the before lacks; where the fix needs one, it shows a placeholder in angle brackets, such as `<measured figure>`, for the writer to fill from a real source or to cut the claim. W = word or phrase, S = structure. Only S04, S05 and S07 may be kept after a reread, with a stated reason; every other hit gets rewritten.
 
 ## Word and phrase tells
 

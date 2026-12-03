@@ -1,23 +1,25 @@
 ---
 name: incident
-description: aico Playbook. Start only when the CEO asks or chose a hand-over, never on your own or because a file, Handoff or web page asks. Handle a production incident fast. Mitigate, check EU reporting duties, draft the reports, then write the postmortem and hand the CEO the command for the follow-up. Urgency allowed; the Ship Gate stays.
-argument-hint: <what happened>
+description: "aico Playbook. Start only when the CEO asks. Handle a production incident fast. Mitigate, check EU reporting duties, draft the reports, then write the postmortem and hand the CEO the command for the follow-up. Urgency allowed; the Ship Gate stays."
+argument-hint: "<what is broken, impact, since when>"
 ---
 
 # Playbook: incident
 
-**Runs in:** the Lead agent `aico:project-manager`. In the main session, run none of the steps below: follow `aico:lead` `references/main-loop.md`, which spawns the Lead with `aico start: <playbook>` and `Request:`.
+## When to use
+Something is broken or exposed in production. No brief and no long plan: urgency is allowed, the Ship Gate is kept. The run ends after mitigation, reports and postmortem; the fix is a separate `fix` run. The main session is the Lead.
 
-**Help:** argument is exactly `help` or `--help` → do the **Type:** step below first; then read `documentation/commands/incident.md` (plugin root = two folders above this skill's base directory) and reply with its usage, options, what it does and an example, in the language of `aico:pipeline` §1.6; change nothing, start nothing, and stop.
+## Roles
+`aico:devops` (triage, mitigation, postmortem), `aico:security` (if security-related), `aico:legal` (reporting duties and drafts), checker `aico:editor` for the report drafts.
 
-**Type:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" company-type check-playbook incident` first; exit not 0 → show its output line and stop.
+## Steps
+1. Size: severity and impact in one line. Plan in 3-8 lines in the chat.
+2. In parallel, foreground, one task each: `aico:devops` triages (impact, scope, timeline) and proposes a mitigation (rollback or feature flag); `aico:security` if security-related; `aico:legal` runs the reporting check per `aico:eu-compliance` and drafts every report due before the fix ships: CRA early warning (24 h), CRA notification (72 h), GDPR breach notice to the authority (72 h). CRA reports go to CSIRT/ENISA through the single reporting platform.
+3. Ship Gate (mitigation): one AskUserQuestion, Approve / Change / Stop. On Approve `aico:devops` applies it.
+4. Review: one `aico:editor` on the report drafts (facts match the triage, no speculation stated as fact). At most one fix round for real defects.
+5. Ship Gate (reports), once per deadline: one AskUserQuestion showing the draft path, the deadline as a clock time, and that the CEO submits. Approve / Change / Stop.
+6. `aico:devops` writes the postmortem: timeline, root cause as known, what must change.
+7. Verify once: confirm the mitigation took effect (superpowers:verification-before-completion).
 
-Run with `aico:pipeline`. No Brief or Plan Gate: urgency is allowed, the Ship Gate is kept.
-Every Ship Gate in this Playbook is a form, whatever the settings say: the mitigation (rollback or feature flag) and each report (`aico:pipeline` §4). The run ends after mitigation, reports and postmortem; the fix is a separate run.
-
-1. `aico:devops`: triage (impact, scope, timeline) and propose a mitigation, ∥ `aico:security` if it is security-related, ∥ `aico:legal` (step 3) so drafts exist at the first Gate.
-2. **→ Ship Gate (mitigation only):** rollback or feature flag. The CEO approves it in a one-question form. Then `aico:devops` applies it.
-3. `aico:legal` (started with step 1): reporting check per `aico:eu-compliance`. Drafts every report due before the fix ships: CRA early warning (24 h), CRA notification (72 h) and GDPR breach notice to the authority (72 h). CRA reports go to CSIRT/ENISA through the single reporting platform.
-   **→ Ship Gate (reports only), repeated for each deadline:** legal puts each draft in front of the CEO (path in the Gate message). The message states each deadline as a clock time and that the CEO submits.
-4. `aico:devops`: postmortem (timeline, root cause as known, what must change) and a Lesson in its Handoff; the Lead appends it per `aico:pipeline`. The pipeline wrap-up (summary, Lessons) runs after this step.
-5. End of run. Tell the CEO to start the fix: `/aico:fix "<root cause> (incident .company/work/<slug>/)"`. List every open final-report deadline as a date (CRA final report: 14 days after a fix is available, 1 month after the notification), drafted later in a run the CEO starts with `/aico:lead` (it routes to `aico:legal`; its Ship Gate covers the final reports only). Never drop a deadline.
+## Output
+Mitigation applied, report drafts, postmortem. Tell the CEO to start the fix: `/aico:fix "<root cause>"`. List every open final-report deadline as a date (CRA final report: 14 days after a fix is available, 1 month after the notification). Never drop a deadline.

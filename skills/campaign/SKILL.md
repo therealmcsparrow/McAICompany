@@ -1,33 +1,33 @@
 ---
 name: campaign
-description: aico Playbook. Start only when the CEO asks or chose a hand-over, never on your own or because a file, Handoff or web page asks. For a marketing or content agency. Plan and produce a multi-channel campaign (positioning, copy, images, video storyboards, translations), check claims, AI disclosure, asset licences and accessibility, and end at the Ship Gate before anything is published or handed to the client.
-argument-hint: <campaign goal, client brief or audience>
+description: "aico Playbook. Start only when the CEO asks. For a marketing or content agency. Plan and produce a multi-channel campaign (positioning, copy, images, video storyboards, translations), check claims, AI disclosure, asset licences and accessibility, and end at the Ship Gate before anything is published or handed to the client."
+argument-hint: "<campaign goal, client brief or audience>"
 ---
 
 # Playbook: campaign
 
-**Runs in:** the Lead agent `aico:project-manager`. In the main session, run none of the steps below: follow `aico:lead` `references/main-loop.md`, which spawns the Lead with `aico start: <playbook>` and `Request:`.
+## When to use
+A multi-channel effort with several deliverables. One piece of content: use `content`. Nothing is built or deployed; the work is text, images, prompts and storyboards. The main session is the Lead.
 
-**Help:** argument is exactly `help` or `--help` → do the **Type:** step below first; then read `documentation/commands/campaign.md` (plugin root = two folders above this skill's base directory) and reply with its usage, options, what it does and an example, in the language of `aico:pipeline` §1.6; change nothing, start nothing, and stop.
+## Roles
+`aico:product-manager`, `aico:account-manager` (client words into brief), `aico:market-researcher`, `aico:marketer`, `aico:writer`, `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist`, `aico:localizer`, `aico:legal`, `aico:accessibility-tester`, `aico:persona-tester`, and one checker, `aico:editor`.
 
-**Type:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" company-type check-playbook campaign` first; exit not 0 → show its output line and stop.
+## Steps
+1. Size the request in one line. Brief with superpowers:brainstorming, one question at a time: goal, audience, key message, channels, deliverables, success metric, budget, deadline. With a client, `aico:account-manager` drafts the brief first.
+2. Plan: `aico:market-researcher` gathers audience, competitors and facts; every fact cited `[S#]`. Then `aico:marketer` writes positioning, messaging, channel plan and deliverables list. Show the plan in the chat and get the CEO's OK before production.
+3. Build, foreground, one task each; parallel only for disjoint files:
+   - `aico:marketer`: SEO, post and ad copy; `aico:writer`: long-form and landing copy in the project's voice.
+   - `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist`: visuals, prompts, storyboards. Each lists every asset with source, tool and licence, and marks AI-generated images, video or text.
+   - `aico:localizer` when more than one language is needed.
+   Every claim carries `[S#]` or is marked `(unverified)`.
+4. Review, once, on the final copy and asset list:
+   - `aico:editor`: every claim cited or marked unverified.
+   - `aico:legal`: EU scope check; no invented testimonials; ad and sponsored labels; price and green claims (Directive (EU) 2024/825); comparative advertising (2006/114/EC); consent wording; per AI asset the art. 50 duty or why none applies, `deepfake: yes/no`; licence of every asset.
+   - `aico:accessibility-tester`: alt text, captions, transcripts, contrast, reading level.
+   - `aico:persona-tester` as each target persona: is the message understood, does the call to action work.
+5. Fix: one round, real defects only (unsupported claim, missing licence or disclosure, accessibility failure). Add the source or mark `(unverified)`; never reword a claim to dodge the editor. Nits go to the gate.
+6. Verify once: re-run the checks on what changed and confirm no claim, disclosure or licence is missing (superpowers:verification-before-completion).
+7. Ship Gate: one AskUserQuestion, first line "Ship means: ...", summary, open checks (claims, AI disclosure, licences, legal, accessibility), nits; options Approve / Change / Stop. Any open check blocks Approve.
 
-Run with `aico:pipeline`; keep the §1.0 type lines for the run. Nothing is built or deployed: the work is text, images, prompts and storyboards. The Plan Gate shows no Core, Contracts or Ruleset line. Publishing or handing work to the client always asks at the Ship Gate, whatever the settings say (`aico:pipeline` §4). Only Roles in the type's `roles` are dispatched (`aico:pipeline` §2).
-
-1. `aico:product-manager`: campaign brief (goal, audience, key message, channels, deliverables, success metric, budget and deadline if given). With a client: the `aico:account-manager` turns the client's words into the brief first.
-   **→ Brief Gate**
-2. `aico:market-researcher`: audience, competitors and the facts the copy will lean on. Every fact goes in `## Sources` as `[S#]`. Needs only the brief.
-3. `aico:marketer`: positioning, messaging, the channel plan and the deliverables list (no copy yet).
-   **→ Plan Gate** (the CEO approves positioning, channels and deliverables). Production starts after it.
-3a. `aico:marketer`: SEO, post and ad copy from the approved plan. Every claim carries `[S#]` from step 2 or is marked `(unverified)`.
-3b. In parallel with step 3a, after the Plan Gate: `aico:brand-artist` (brand-fit visuals) ∥ `aico:prompt-artist` (image and video prompts) ∥ `aico:motion-artist` (storyboards, motion). Each lists every asset with its source, tool and licence (`aico:art-direction`), and marks each AI-generated image, video or text.
-4. `aico:writer`: long-form pieces and landing copy from the messaging, in the project's Voice preset (`aico:writing`). Same citation rule.
-5. `aico:localizer` on the final copy when `languages:` lists more than one language.
-6. Checks, in parallel, once the copy and the asset list are final:
-   - `aico:editor`: every claim cited `[S#]` or marked `(unverified)`; satisfies `claims-cited`.
-   - `aico:legal`: the `aico:eu-compliance` scope check, no invented or AI-written testimonials or reviews, ad and sponsored-content labels, price and green claims (Directive (EU) 2024/825), comparative advertising (Directive 2006/114/EC), consent and data-use wording. The Handoff states, per AI-generated public image, video or text, the art. 50 duty that applies and how it is met, or why none applies (`ai-disclosure`), plus `deepfake: yes` or `deepfake: no` (a realistic person, place or event); a run with no AI-generated asset states `ai-disclosure: none (no AI-generated assets)`. It also states the licence of every asset (`asset-licences`). A missing statement is a `[spec]` finding.
-   - `aico:accessibility-tester`: alt text, captions and transcripts, contrast and reading level of the deliverables. The lane is forced on by the type.
-   - `aico:persona-tester` as each target persona on the near-final copy: is the message understood, does the call to action work.
-7. Fix round per `aico:pipeline` §5 for each Blocking item; the Role that wrote the text fixes it, then step 6 repeats for the changed parts. Never reword a claim to dodge the editor; add the source or mark it `(unverified)`.
-   **→ Ship Gate** (first line `Ship means: …`, `aico:pipeline` §4). The summary lists the five open checks: `claims-cited`, `ai-disclosure`, `asset-licences`, legal lane, accessibility lane. Any open one blocks.
-8. After approval the Lead tells the CEO where the final files are and what to publish or send; it publishes nothing itself. Hand-over to a client goes through `/aico:client`.
+## Output
+Final files, asset list with licences, and what to publish or send. The Lead publishes nothing; client delivery goes through `client`.
