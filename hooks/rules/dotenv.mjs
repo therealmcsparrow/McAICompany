@@ -283,17 +283,15 @@ function deniesExclusion(text, budget) {
   return alternatives.some((alt) => literalDotenv(alt));
 }
 
-// Splits a Grep glob on whitespace and commas outside braces, as ripgrep does.
+// Splits a Grep glob as the Grep tool does: on whitespace always; a piece holding both `{` and
+// `}` stays whole, any other piece is split on every comma.
 function grepGlobParts(raw) {
   const parts = [];
-  let cur = '';
-  let depth = 0;
-  for (const c of raw) {
-    if (c === '{') depth += 1;
-    else if (c === '}' && depth > 0) depth -= 1;
-    if (depth === 0 && (c === ',' || /\s/.test(c))) { if (cur !== '') parts.push(cur); cur = ''; } else cur += c;
+  for (const piece of raw.split(/\s+/)) {
+    if (piece === '') continue;
+    if (piece.includes('{') && piece.includes('}')) parts.push(piece);
+    else for (const p of piece.split(',')) if (p !== '') parts.push(p);
   }
-  if (cur !== '') parts.push(cur);
   return parts;
 }
 
@@ -419,9 +417,9 @@ function decide(event) {
   if (Array.isArray(tool.paths)) {
     for (const entry of tool.paths) {
       if (!entry || typeof entry !== 'object') continue;
-      if (tool.name === 'Grep' && typeof entry.raw === 'string' && grepGlobParts(entry.raw).some((p) => p.startsWith('!'))) {
+      if (tool.name === 'Grep' && typeof entry.raw === 'string') {
         if (deniesGrepGlob(entry.raw, budget)) return true;
-        // A path field spelled `!x` keeps the real-path check once it resolves to a real file.
+        // A path that resolves to a real file keeps the real-path check.
         if (entry.exists && (deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget))) return true;
         continue;
       }
