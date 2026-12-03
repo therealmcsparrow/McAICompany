@@ -1,3 +1,0 @@
-I: Ship it.
-Risk: None worth naming.
-Q [blocking]: Which one? | options: only | default: only | why: it keeps the next step simple

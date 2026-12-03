@@ -1,1 +1,0 @@
-{"hook_event_name":"PreToolUse","session_id":"fixture","transcript_path":"fixture.jsonl","cwd":"C:/proj","tool_name":"Bash","tool_input":{"command":"node \"~/.claude/plugins/cache/aico/aico/0.48.0/scripts/run.mjs\" lead-handover reviewed p1 1 0123456789abcdef0123456789abcdef01234567"},"permission_mode":"default"}

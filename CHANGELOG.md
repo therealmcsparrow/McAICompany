@@ -2,6 +2,13 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.0.0 — 2026-12-03
+
+- Breaking: slim rewrite. Old state is at git tag `pre-slim`.
+- Removed: hooks, guards, context cap, ledgers, run state, contracts and ADR machinery, dashboard, settings console, the project-manager Lead agent.
+- The main session is the Lead. superpowers is the engine (brainstorming, plans, TDD, verification).
+- Secret-file protection is now Claude Code permission deny rules, not a hook.
+
 ## [Unreleased]
 
 ### Added

@@ -5,20 +5,20 @@ description: Use when a product handles personal data, ships software in the EU,
 
 # EU compliance
 
-McSparrow is in the Netherlands and sells into the EU. Check which laws apply from the Project profile (`.company/project.md`), then read only the reference for each law that applies.
+McSparrow is in the Netherlands and sells into the EU. Decide which laws apply to the product, then read only the reference for each law that applies.
 
 > Draft. Have a qualified lawyer review before publishing.
 
-Put this line on every legal-facing text you produce (privacy policy, terms, accessibility statement, withdrawal notice). This Practice is a checklist, not legal advice.
+Put this line on every legal-facing text you produce (privacy policy, terms, accessibility statement, withdrawal notice). This is a checklist, not legal advice.
 
 ## Scope
 | Law | Applies when | Owner Role | Reference |
 |---|---|---|---|
-| GDPR | Any personal data is processed (accounts, analytics, logs, crash reports) | `legal` | none here; the `legal` agent owns it |
-| Cyber Resilience Act (CRA) | A product with digital elements is placed on the EU market (software, apps, games, firmware) | `security` + `devops` | `references/cra.md` |
-| AI Act | The product has AI features or produces AI-generated content | `legal` + `ai-data-engineer` + `architect` | `references/ai-act.md` |
-| European Accessibility Act (EAA) | Consumer-facing e-commerce, banking, e-books, communication services | `accessibility-tester` + `legal` | `references/eaa.md` |
-| VAT OSS and consumer law | Selling to consumers (B2C), especially digital goods or services | `legal` + `product-manager` | `references/vat-consumer.md` |
+| GDPR | Any personal data is processed (accounts, analytics, logs, crash reports) | legal | none here; legal owns it |
+| Cyber Resilience Act (CRA) | A product with digital elements is placed on the EU market (software, apps, games, firmware) | security + devops | `references/cra.md` |
+| AI Act | The product has AI features or produces AI-generated content | legal + ai-data-engineer + architect | `references/ai-act.md` |
+| European Accessibility Act (EAA) | Consumer-facing e-commerce, banking, e-books, communication services | accessibility-tester + legal | `references/eaa.md` |
+| VAT OSS and consumer law | Selling to consumers (B2C), especially digital goods or services | legal + product-manager | `references/vat-consumer.md` |
 
 ## Key dates
 | Date | What |
@@ -31,13 +31,15 @@ Put this line on every legal-facing text you produce (privacy policy, terms, acc
 A date that has passed means the duty is live.
 
 ## How to use it
-1. Planning: the Product Manager and Architect list the applicable laws and missing obligations in their Handoff. When unsure whether a law applies, ask `legal`.
+1. Planning: list the applicable laws and missing obligations. When unsure whether a law applies, ask legal.
 2. Building: engineers follow the reference checklists for the laws that apply.
-3. Review: reviewers check the same list. A missing mandatory item goes to `## Blocking`.
-4. Ship Gate: the Lead lists open compliance items for the CEO. Nothing legal-facing ships without the lawyer-review line.
+3. Review: reviewers check the same list. A missing mandatory item is blocking.
+4. Before shipping: list open compliance items for the CEO. Nothing legal-facing ships without the lawyer-review line.
 
 ## Rules
-- GDPR questions (lawful basis, DPA, cookies, retention) go to `legal`, never decided in code review.
-- Language-agnostic: for SBOM, scanner or audit tools, look up the stack with `aico:stack-detect`.
+- GDPR questions (lawful basis, DPA, cookies, retention) go to legal, never decided in code review.
+- Language-agnostic: use the stack's own SBOM, scanner and audit tools.
 - Do not claim certification or compliance in marketing copy. Say what the product does.
-- Unsure whether a duty applies: put it in the Handoff as an open question for the CEO, not as a guess.
+- Unsure whether a duty applies: report it as an open question for the CEO, not a guess.
+
+Return findings in your final message.

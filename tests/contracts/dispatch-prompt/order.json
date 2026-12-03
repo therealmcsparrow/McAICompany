@@ -1,4 +1,0 @@
-{
-  "pipeline": ["Project profile", "Company profile", "Language", "Settings", "Context cap", "Role skills", "Risk tier", "Base commit", "Round", "Review depth", "Input Handoffs", "Rule slice", "Task", "Files", "Task brief", "Output", "Goal", "Follow"],
-  "round1": ["Project profile", "Company profile", "Language", "Settings", "Input", "Output", "Goal"]
-}

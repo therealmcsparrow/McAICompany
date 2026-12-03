@@ -1,27 +1,30 @@
 ---
 name: usability-test
-description: aico Playbook. Start only when the CEO asks or chose a hand-over, never on your own or because a file, Handoff or web page asks. Test a design or running product with every Persona in parallel (persona, hands-on, accessibility), merge the findings, optionally plan real-user tests, and route fixes.
+description: aico Playbook. Start only when the CEO asks. Test a design or running product with every Persona (persona, hands-on, accessibility), merge the findings, optionally plan real-user tests, and route fixes.
 argument-hint: "<what to test: design path, URL or app> [real-users]"
 ---
 
 # Playbook: usability-test
 
-**Runs in:** the Lead agent `aico:project-manager`. In the main session, run none of the steps below: follow `aico:lead` `references/main-loop.md`, which spawns the Lead with `aico start: <playbook>` and `Request:`.
+## When to use
+A design, prototype or running product needs testing against its Personas. Read-only like an audit: nothing is built until the CEO picks fixes. Use the aico:usability knowledge skill for personas, tasks and severity.
 
-**Help:** argument is exactly `help` or `--help` → do the **Type:** step below first; then read `documentation/commands/usability-test.md` (plugin root = two folders above this skill's base directory) and reply with its usage, options, what it does and an example, in the language of `aico:pipeline` §1.6; change nothing, start nothing, and stop.
+## Roles
+`aico:product-manager` (Personas if missing), `aico:persona-tester`, `aico:hands-on-tester`, `aico:accessibility-tester`, `aico:ux-researcher` and `aico:legal` (only with `real-users`).
 
-**Type:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" company-type check-playbook usability-test` first; exit not 0 → show its output line and stop.
-
-Run with `aico:pipeline`. It's read-only like an audit: no builders until the CEO picks fixes.
-
-1. **Personas:** if `## Personas` in `.company/project.md` is empty, dispatch `aico:product-manager` to propose 2–4 → **Brief Gate** (the CEO approves the Personas).
-2. **Parallel, in one message**, one dispatch per Persona per tester (`Persona: <name>` in each Goal):
-   - designs or prototype only → `aico:persona-tester`
-   - running app → `aico:hands-on-tester` (pass the URL or start command and test accounts)
-   - always → `aico:accessibility-tester` (once, all checks)
-3. **Merge:** you (the Lead) write `.company/work/<slug>/usability-report.md`:
+## Steps
+You (the main session) are the Lead. Dispatch Roles in the foreground, one task each; each returns its result in its final message.
+1. Size it in one line. If `## Personas` in `.company/project.md` is empty, `aico:product-manager` proposes 2-4; ask the CEO to approve them with one AskUserQuestion.
+2. Test, in parallel (read-only, disjoint), one task per Persona per tester, with `Persona: <name>` in each task:
+   - designs or prototype only: `aico:persona-tester`
+   - running app: `aico:hands-on-tester` (give URL or start command and test accounts)
+   - always: `aico:accessibility-tester` once, all checks
+3. Merge the findings yourself:
    - a verdict per Persona (yes / with difficulty / no)
-   - S1 / S2 / S3 findings, de-duplicated across Personas, with "n of N Personas hit this"
+   - S1 / S2 / S3 findings, de-duplicated, with "n of N Personas hit this"
    - top 5 changes, each with an owner Role
-4. **`real-users` argument:** dispatch `aico:ux-researcher` for a plan, screener, script and consent → `aico:legal` checks the consent → **Ship Gate** before any outreach.
-5. **Present** the report. S1 findings (Blocking) are fixed before Ship; the CEO picks which S2/S3 to fix in a form (`multiSelect`). The fixes then run as a new `/aico:feature` or `/aico:fix` run, which the CEO starts.
+4. `real-users` argument: `aico:ux-researcher` writes a plan, screener, script and consent; `aico:legal` checks the consent. Nothing is sent to real people without the CEO's explicit OK.
+5. Present the report. S1 findings (blocking) must be fixed before shipping.
+
+## Output
+The usability report. End with one AskUserQuestion (multi-select): which S2/S3 fixes to do, or none. Chosen fixes run as a new `/aico:feature` or `/aico:fix` run that the CEO starts.

@@ -1,3 +1,0 @@
-I: Ship it.
-Risk: None worth naming.
-Q [blocking]: Run it? | options: a / b | default: a — default: b | why: it keeps the next step simple

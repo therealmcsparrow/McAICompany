@@ -19,9 +19,9 @@ Selling to consumers (B2C) in the EU: SaaS subscriptions, downloads, games, in-a
 - [ ] An online "withdraw from contract here" function (CRD Art. 11a, Directive (EU) 2023/2673, applies from 19 Jun 2026) is available wherever the contract was concluded online, with confirmation of receipt.
 - [ ] Total price, recurring costs, renewal and cancellation terms shown before the buyer pays; cancelling is as easy as signing up.
 - [ ] Trader identity (name, address, KvK number, VAT number) and contact shown.
-- [ ] Dutch consumer law: the ACM (Autoriteit Consument & Markt) supervises; ask `legal` for current rules on unfair terms and pre-ticked boxes.
+- [ ] Dutch consumer law: the ACM (Autoriteit Consument & Markt) supervises; ask legal for current rules on unfair terms and pre-ticked boxes.
 
-## Goes to `## Blocking`
+## Blockers
 - Digital content checkout waiving withdrawal without express consent, acknowledgement and durable-medium confirmation.
 - A digital service treated as waived before it is fully performed.
 - An online contract with no online withdrawal function.
