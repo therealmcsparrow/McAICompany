@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// contract: docs/contracts/lead-relay.md v1.2
+// contract: docs/contracts/lead-relay.md v1.3
 // uses: docs/contracts/lead-handoff.md v3.0 docs/contracts/run-state.md v3.1
 // Lead relay: CLI words `open`, `again`, `read` for the Lead, plus the hook adapters `answer` (PostToolUse, records the CEO's pick
 // from tool_response.answers) and `preset` (PreToolUse, denies a pre-filled form). Every stdin field, argument and record line is
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { main as handover, workDir, openRegular, readSmall, lstatOrNull, iso } from './lead-handover.mjs';
 import { runSlugs, show, MAX_FORMS, RESULTS } from './run-state.mjs';
-import { isRunSlug, exactWorkPath } from '../mods/lib/work-folder.mjs';
+import { isRunSlug, exactWorkPath, workParts } from '../mods/lib/work-folder.mjs';
 
 const FORMS = 'forms.jsonl';
 const RESULT = 'lead-result.txt';
@@ -197,6 +197,11 @@ function cmdOpen(root, [slug, kind, file, ...more]) {
     if (Object.hasOwn(parsed, 'request')) {
       const r = parsed.request;
       if (typeof r !== 'string' || r.length < 1 || r.length > MAX_REQUEST || r.includes('\0')) refuse('request not accepted');
+      if (kind !== 'ask') refuse('request is for ask forms only');
+      const wp = workParts(slug);
+      const tp = path.relative(path.resolve(root), path.resolve(root, file)).split(path.sep);
+      const inRun = wp !== null && tp[0] === '.company' && tp[1] === 'work' && tp.length > 2 + wp.length && wp.every((p, i) => tp[2 + i] === p);
+      if (!inRun) refuse('request file outside the run');
       request = r;
     }
     parsed = Object.hasOwn(parsed, 'questions') ? parsed.questions : null;

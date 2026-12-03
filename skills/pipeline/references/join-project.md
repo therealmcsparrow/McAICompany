@@ -45,21 +45,21 @@ A forged line can at most join a project that is active anyway, the same as the 
 A hand-typed Playbook has no `project:` line. Before any folder or ID is made, run `run-state projects --json`.
 
 - No active project: no form, ask no question. Start a new project as today.
-- One or more active projects: ask one form, before any folder or ID exists.
+- One or more active projects: ask one form, before any branch exists; the Join picks are taken before the setup folder is made.
 
 The form offers:
 
 - Join `<ProjectID>`, one pick per active project, at most 3 IDs shown. Join is the recommended pick and goes first, because splitting one project into two is the problem this rule fixes.
 - Start new, the last pick. One click.
 
-The Lead opens this form with `lead-relay open` in the newest running run of the first project `run-state projects --json` lists (the recommended Join pick), because `open` needs an existing running run and main resumes with that slug. The questions file is the object form `{ "questions": [...], "request": "<the CEO Request>" }`, written with the Write tool, so no shell line carries the Request. After the answer, Start new and Join both take the Request from `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" lead-relay read '<slug>' <id> --json` (field `request`).
+The join form lives in the run's own setup run, never in another project's run. Order for a hand-typed start: `run-state projects --json` first (these are the Join picks, so the own ID is never a pick); none listed = as today; else `work-folder new --playbook '<id>' --topic file` (the Start new folder, this is the setup run), `run-state start`, `lead-handover begin` (Setup items 9 and 17), then `lead-relay open '<setup slug>' ask .company/work/<setup slug>/join-form.json`, ending with its STATUS block. No branch before the answer. The question text names the setup slug. The questions file is the object form `{ "questions": [...], "request": "<the CEO Request>" }`, written with the Write tool, so no shell line carries the Request; delete it after `open` prints the STATUS block. Main resumes `aico resume: <setup slug> (answer)`. After the answer, both picks take the Request from `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" lead-relay read '<setup slug>' <id> --json` (field `request`); that read still works once the setup run has ended.
 
 Show a project description in the form only after the proj.M-SEC9 check, never raw. When the check fails, show the ID alone.
 
 ## What each pick does
 
-- Join: apply the auto-join steps above from step 3. The run becomes the next numbered sub folder of that project and reuses its ID and work path. A Playbook whose folder `draft-input` makes instead writes the argument file as typed plus the last line `project: <ProjectID>`, with the ID from `run-state projects --json`.
-- Start new: make a new ID and a new top-level folder with `work-folder new --playbook '<id>' --topic file`. The existing project stays untouched.
+- Join: apply the auto-join steps above from step 3. The run becomes the next numbered sub folder of that project and reuses its ID and work path. Then `run-state start` and `lead-handover begin` for that sub run, and `run-state end '<setup slug>' abort` for the setup run; the Request is read from the setup run. If the picked project is no longer listed, treat it as Start new and note `join: start new (project gone)`. A Playbook whose folder `draft-input` makes instead writes the argument file as typed plus the last line `project: <ProjectID>`, with the ID from `run-state projects --json`.
+- Start new: continue in the setup run (its folder and ID are the new project). The existing project stays untouched.
 
 A sub-flow that writes no files of its own never calls `work-folder new`, so it makes no folder.
 
