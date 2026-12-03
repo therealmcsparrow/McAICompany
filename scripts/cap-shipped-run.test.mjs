@@ -39,7 +39,7 @@ test('AC1: shipped run with a fresh open idea flow: findRun null, resolveRun nul
   const fx = fixture({ shipped: true });
   try {
     const st = setStage(fx.root, SLUG, 'shipped');
-    assert.ok(st && st.ok === true || st === undefined || typeof st === 'object', 'run-stage set');
+    assert.deepEqual(st, { ok: true }, 'run-stage set');
     assert.equal(findRun(fx.root, fx.now), null);
     const run = await resolveRun({ sessionKey: 's1', agentKey: null }, fx.root, fx.now);
     assert.equal(run, null);
