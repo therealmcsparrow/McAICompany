@@ -1,4 +1,4 @@
-﻿# aico
+# aico
 
 aico is a Claude Code plugin that runs a small company for you. You are the CEO: you ask for work and approve the result once, at the end. Your main Claude session acts as the Lead and sends specialist Role agents to do the work. Roles cover code and non-code work (design, content, research, legal, client work).
 
@@ -23,6 +23,8 @@ Ask for work in plain words, or call a Playbook directly:
 6. Fix: at most one round, real defects only.
 7. Verify: run the test suite once.
 8. Ship Gate: you Approve / Change / Stop. Releases only when you ask.
+
+Long runs survive auto-compaction: the plan lives on disk with ticked boxes, Role reports are short, and L work is built in milestones. You still answer one Ship Gate.
 
 ## Roles
 Product and design

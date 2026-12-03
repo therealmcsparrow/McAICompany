@@ -24,6 +24,7 @@ You, the main session, are the Lead. Follow the workflow in `aico:lead`; this pa
 8. **Ship Gate**: one AskUserQuestion with summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks.
 
 ## Notes
+- Long runs follow `aico:lead` "Long runs": short Role reports, the plan file on disk with ticked boxes, milestones for L, quiet test output. No CEO action is needed.
 - Builders run on sonnet. Code-reviewer opus at medium effort, high for auth, payments, data or migrations.
 - Stay inside the request. Extra ideas go in the gate summary, not in the build.
 - Do not build more than the acceptance criteria ask for.

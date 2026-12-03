@@ -19,6 +19,7 @@ You, the main session, are the Lead. Follow the workflow in `aico:lead`; this pa
 8. **Ship Gate**: one AskUserQuestion with the root cause, summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks.
 
 ## Notes
+- Role reports are at most 15 lines. Test runs show only the summary and the failures (`aico:lead` "Long runs").
 - No fix without a failing test first.
 - Fix only the reported bug. Related problems found on the way are listed at the gate.
 - Builders run on sonnet. Code-reviewer opus at medium effort, high for auth, payments, data or migrations.

@@ -20,6 +20,12 @@ You, the main session, are the Lead. Never spawn a Lead agent. Dispatch Roles as
 
 Need a decision mid-run only when a Role truly cannot go on without one.
 
+## Long runs (no CEO action needed)
+- **Short reports**: tell every Role its final message is at most 15 lines. Details stay in the repo (diff, test files); never paste diffs or full logs into the chat.
+- **Plan on disk**: M/L plans live in `docs/superpowers/plans/<date>-<topic>.md` with checkboxes. Tick each box and commit when its task is done. After auto-compaction or a restart, re-read the plan file and `git log` and carry on from the first open box; never ask the CEO where you were.
+- **Milestones for L**: split the plan into milestones of a few tasks each. Every milestone ends with a commit on the branch and its own review, run on that milestone's diff only. These are checkpoints, not Gates. The Ship Gate stays one form at the end.
+- **Quiet output**: run tests and builds showing only the summary and the failures (e.g. a reporter flag, or the tail of the output). Never print a full passing log.
+
 ## Roles
 | Agent | Use when |
 |---|---|

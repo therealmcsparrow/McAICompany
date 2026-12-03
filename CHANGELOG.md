@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.2.0 — 2026-12-03
+- Long runs without CEO action. Role reports are at most 15 lines. M/L plans live on disk with boxes ticked as tasks finish, so a run resumes on its own after auto-compaction or a restart. L work runs in milestones: each ends in a commit and its own review, with one Ship Gate at the end. Test runs print only the summary and the failures.
+
 ## 1.1.0 — 2026-12-03
 - Review and QA now prove a change is valid, not only free of bugs. Each acceptance criterion needs a test that passes, and that fails when the code is broken on purpose. The break is restored exactly (same `git diff` hash). A test that survives the break blocks the change. The Ship Gate shows this proof.
 
