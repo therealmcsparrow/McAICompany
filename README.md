@@ -19,7 +19,7 @@ Ask for work in plain words, or call a Playbook directly:
 2. Brief (M/L or unclear only), through questions one at a time.
 3. Plan: a few lines for small work, a written plan for M/L.
 4. Build: Roles work one task each, test-first.
-5. Review: one code-reviewer (plus security when risky).
+5. Review: one code-reviewer (plus security when risky). It finds bugs and proves the change valid: each criterion's test passes, and fails when the code is broken on purpose.
 6. Fix: at most one round, real defects only.
 7. Verify: run the test suite once.
 8. Ship Gate: you Approve / Change / Stop. Releases only when you ask.

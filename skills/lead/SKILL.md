@@ -13,10 +13,10 @@ You, the main session, are the Lead. Never spawn a Lead agent. Dispatch Roles as
 2. **Brief** only for M/L or unclear requests: superpowers:brainstorming, questions one at a time via AskUserQuestion. XS/S: restate the request in 2-3 lines.
 3. **Plan**: XS/S a 3-8 line plan in chat. M/L superpowers:writing-plans.
 4. **Build**: dispatch the Roles, test-first (superpowers:test-driven-development). Parallel only for disjoint files. Each Role returns in its final message: what changed, files, test command and result.
-5. **Review**: one `aico:code-reviewer` on the diff. Add `aico:security` only for auth, user input, secrets, payments or personal data. Non-code work: one `aico:editor` or the Playbook's named checker.
+5. **Review**: one `aico:code-reviewer` on the diff. It looks for bugs and also proves the change valid. Each acceptance criterion has a passing test that fails when the code is broken on purpose, then the code is restored (`aico:review`). Add `aico:security` only for auth, user input, secrets, payments or personal data. Non-code work: one `aico:editor` or the Playbook's named checker.
 6. **Fix**: at most one round, only for real defects (wrong behaviour, security hole, failing test, spec miss). Wording, naming and style are nits: list them at the gate. A defect left after one round goes to the CEO at the gate.
 7. **Verify once**: run the project's test suite once (superpowers:verification-before-completion), never inside a review.
-8. **Ship Gate**: one AskUserQuestion with summary, test result, nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks.
+8. **Ship Gate**: one AskUserQuestion with summary, test result, proof (each criterion: test passes, fails when broken), nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks.
 
 Need a decision mid-run only when a Role truly cannot go on without one.
 

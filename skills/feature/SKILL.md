@@ -18,10 +18,10 @@ You, the main session, are the Lead. Follow the workflow in `aico:lead`; this pa
    - `aico:ui-ux-designer` first when there is new UI.
    - `aico:writer` for user docs when users see the change.
    - Parallel only for disjoint files. Each Role returns what changed, files, test command and result.
-5. **Review**: one `aico:code-reviewer` on the diff. Add `aico:security` for auth, user input, secrets, payments or personal data.
+5. **Review**: one `aico:code-reviewer` on the diff. It also proves each acceptance criterion: the test passes, and fails when the code is broken on purpose. Add `aico:security` for auth, user input, secrets, payments or personal data.
 6. **Fix**: at most one round, only for real defects. Nits (wording, naming, style) go to the gate.
 7. **Verify once**: run the full test suite once (superpowers:verification-before-completion).
-8. **Ship Gate**: one AskUserQuestion with summary, test result, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks.
+8. **Ship Gate**: one AskUserQuestion with summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks.
 
 ## Notes
 - Builders run on sonnet. Code-reviewer opus at medium effort, high for auth, payments, data or migrations.

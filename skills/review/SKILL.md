@@ -5,7 +5,7 @@ description: Use when the aico code-reviewer reviews a builder's work. Judges sp
 
 # Review
 
-**Scope: the diff from the base commit named in your dispatch to the branch head**, added and changed lines only; older code is Debt. Run it with `git diff <base>..<branch>` (never `HEAD~1`) and judge only what it shows. Return findings in your final message. You review; you never edit.
+**Scope: the diff from the base commit named in your dispatch to the branch head**, added and changed lines only; older code is Debt. Run it with `git diff <base>..<branch>` (never `HEAD~1`) and judge only what it shows. Return findings and the proof table in your final message. You review; you never keep an edit (the temporary breaks in "Prove it valid" are restored exactly).
 
 ## What to check
 - The brief: acceptance criteria met, no more and no less.
@@ -16,6 +16,14 @@ description: Use when the aico code-reviewer reviews a builder's work. Judges sp
 - Depth: read every touched line plus callers and Contracts for a Contract, Core or security path; otherwise the diff scope is enough.
 - Run the project's lint and test commands when a tool check exists; confirm what they report rather than re-judging it. A tool failing to run is itself a finding.
 - A builder's claim closes nothing. Write findings from the acceptance criteria, plan, Contracts and diff before reading the builder's notes.
+
+## Prove it valid
+Finding no bugs is not enough: show the change works, and that its tests would catch it breaking.
+- For each acceptance criterion (or the bug, for a fix), name the test that covers it and run it. It must pass.
+- Then break the code on purpose. Make one small temporary change in the code the test covers: flip a condition, return a wrong value, or undo the fix. Run the same test again. It must fail.
+- Restore safely. Before you start, record `git diff | git hash-object --stdin`. Back up the file, make the break, run the test, copy the backup back, and check the hash is the same again. Never use `git checkout`, `git restore` or `git stash` for this, because they can wipe uncommitted builder work.
+- If the test still passes with the break in place, the test proves nothing. That is Blocking (test).
+- If a criterion cannot be tested automatically, say how you checked it by hand. That criterion is listed at the gate as "manually checked".
 
 ## Sort
 - **Blocking:** bug, spec miss, Contract violation, missing test, security risk.

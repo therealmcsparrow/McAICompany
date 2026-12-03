@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.1.0 — 2026-12-03
+- Review and QA now prove a change is valid, not only free of bugs. Each acceptance criterion needs a test that passes, and that fails when the code is broken on purpose. The break is restored exactly (same `git diff` hash). A test that survives the break blocks the change. The Ship Gate shows this proof.
+
 ## 1.0.0 — 2026-12-03
 
 - Breaking: slim rewrite. Old state is at git tag `pre-slim`.
