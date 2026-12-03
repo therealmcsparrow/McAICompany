@@ -469,6 +469,49 @@ test('run node-test: 2 MiB of output from a passing suite gives no row', () => {
   assert.equal(cli(r, [...runArgs(r), '--root', r]).out.trim(), '');
 });
 
+// ---------- run --no-tests ----------
+
+function noTestsFixture() {
+  const { root, base } = gitRoot({ 'src/crlf.txt': 'one\r\n', 'src/x.js': Buffer.from('/*\0*/ run();\n') });
+  write(root, '.company/checks.json', JSON.stringify(DEFAULT_CHECKS()));
+  write(root, 'package.json', JSON.stringify({ name: 'fx', private: true, scripts: { test: 'node touch.mjs' } }));
+  write(root, 'touch.mjs', "import fs from 'node:fs';\nfs.writeFileSync('SUITE-RAN', 'x');\n");
+  return { root, base, marker: path.join(root, 'SUITE-RAN') };
+}
+
+test('run --no-tests: runs every check except node-test, never starts the suite, and says tests were skipped', () => {
+  const { root, base, marker } = noTestsFixture();
+  const r = cli(root, ['run', '--base', base, '--run', SLUG, '--root', root, '--no-tests']);
+  assert.equal(r.status, 0, r.all);
+  assert.equal(fs.existsSync(marker), false, 'npm test was not started');
+  assert.ok(hasRow(r.out, 'src/crlf.txt:1', 'CR byte in text file'), `lf still runs\n${r.out}`);
+  assert.ok(hasRow(r.out, 'src/x.js', 'binary content in a text path'), `binary-content still runs\n${r.out}`);
+  assert.doesNotMatch(r.out, /npm test|tool failed: node-test/);
+  assert.match(r.out, /^node-test skipped \(--no-tests\)$/m, 'output says tests were skipped');
+});
+
+test('run without --no-tests still runs node-test (the Lead pre-filter is unchanged)', () => {
+  const { root, base, marker } = noTestsFixture();
+  const r = cli(root, ['run', '--base', base, '--run', SLUG, '--root', root]);
+  assert.equal(r.status, 0, r.all);
+  assert.equal(fs.existsSync(marker), true, 'npm test was started');
+  assert.doesNotMatch(r.out, /skipped/);
+});
+
+test('run --no-tests: a flag without a value, for run only, and not repeatable', () => {
+  const { root, base } = noTestsFixture();
+  const twice = cli(root, ['run', '--base', base, '--run', SLUG, '--root', root, '--no-tests', '--no-tests']);
+  assert.equal(twice.status, 3, twice.all);
+  const text = cli(root, ['text', '--base', base, '--run', SLUG, '--no-tests']);
+  assert.equal(text.status, 3, text.all);
+  const list = cli(root, ['list', '--root', root, '--no-tests']);
+  assert.equal(list.status, 2, list.all);
+  // takes no value: the next flag is still read as a flag
+  const mid = cli(root, ['run', '--no-tests', '--base', base, '--run', SLUG, '--root', root]);
+  assert.equal(mid.status, 0, mid.all);
+  assert.match(mid.out, /node-test skipped \(--no-tests\)/);
+});
+
 // ---------- run: argv checks ----------
 
 function argvRoot(argv, extra = {}) {

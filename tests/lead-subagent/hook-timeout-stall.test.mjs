@@ -118,6 +118,40 @@ test('reviewer self-run: rule-check.md Flow item 1 no longer starts the suite in
   assert.doesNotMatch(l, /runs the same command itself/i);
 });
 
+const NT = 'rule-check.mjs run --no-tests';
+const SELF = [
+  ['agents/code-reviewer.md', l => l.startsWith('- **Judging diff**')],
+  ['agents/security.md', l => l.startsWith('- **Judging diff**')],
+  ['agents/senior-engineer.md', l => l.startsWith('- **Judging diff**')]
+];
+
+for (const [file, pick] of SELF) {
+  test(`reviewer self-run: ${file} judging-diff line falls back to "${NT}", never the full run`, () => {
+    const l = read(file).split('\n').find(pick);
+    assert.ok(l, 'judging-diff line exists');
+    assert.ok(l.includes(NT), `names "${NT}"`);
+    assert.match(l, /no full (suite|run)|never the full (suite|run)/i, 'says the full run is not done inside the wave');
+    assert.doesNotMatch(l, /or run it\b/i);
+    assert.doesNotMatch(l, /runs the same command itself/i);
+  });
+}
+
+test('reviewer self-run: rule-check.md Flow item 1 names run --no-tests as the self-run and says it skips node-test', () => {
+  const flow = section(read('docs/contracts/rule-check.md'), '## Flow (AC22)');
+  const l = flow.split('\n').find(l => l.startsWith('1. '));
+  assert.ok(l);
+  assert.ok(l.includes('run --no-tests'), 'item 1 names run --no-tests');
+  assert.match(l, /skips? `?node-test`?|without `?node-test`?/i);
+  assert.doesNotMatch(l, /runs the same command itself/i);
+  assert.doesNotMatch(l, /or run it\b/i);
+});
+
+test('reviewer self-run: the contract lists --no-tests as a flag of run', () => {
+  const body = read('docs/contracts/rule-check.md');
+  assert.match(body, /`--no-tests`/);
+  assert.match(body, /node-test skipped \(--no-tests\)/);
+});
+
 test('reviewer self-run: agents/code-reviewer.md judging-diff line gives the not-run row instead of running rule-check', () => {
   const l = read('agents/code-reviewer.md').split('\n').find(l => l.startsWith('- **Judging diff**'));
   assert.ok(l);
