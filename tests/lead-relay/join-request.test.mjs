@@ -375,3 +375,55 @@ describe('round 1: two sessions each hold a join form', () => {
     assert.equal(c.code, 0, c.out + c.err);
   });
 });
+
+// ---- round 2 (R-7): the setup run takes a `run-state projects` slot ------------------------------------------------------
+describe('round 2 (R-7): the Join pick survives the setup run taking a projects slot', () => {
+  const JOIN = fs.readFileSync(path.join(REPO, 'skills', 'pipeline', 'references', 'join-project.md'), 'utf8');
+  const flat = JOIN.replace(/\s+/g, ' ');
+  const pickSection = () => {
+    const i = flat.indexOf('## What each pick does');
+    const j = flat.indexOf('## AFK');
+    assert.ok(i >= 0 && j > i, 'the pick section exists');
+    return flat.slice(i, j);
+  };
+
+  test('characterization: 3 active projects plus the setup run list only 3, and the oldest pick drops out', () => {
+    const fx = fixture(); // fixture() is the setup run, started now = newest
+    const ids = ['P20261203.000003', 'P20261203.000004', 'P20261203.000005'];
+    const at = (mins) => iso(Date.now() - mins * 60000);
+    ids.forEach((id, k) => {
+      const dir = path.join(fx.root, '.company', 'work', id, '01-feature');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(fx.root, '.company', 'work', id, '00-project.md'), 'Other\n');
+      fs.writeFileSync(path.join(dir, 'run-state.jsonl'), `${JSON.stringify({ v: 1, at: at(10 + k * 10), ev: 'start' })}\n`);
+    });
+    const r = spawnSync(process.execPath, [RUN_STATE, 'projects', '--json'], { cwd: fx.root, env, encoding: 'utf8', timeout: 20000 });
+    assert.equal(r.status, 0, (r.stdout ?? '') + (r.stderr ?? ''));
+    const listed = JSON.parse(r.stdout).projects.map((p) => p.id);
+    assert.equal(listed.length, 3, 'capped at 3');
+    assert.ok(listed.includes(ID), 'the setup run is listed');
+    assert.ok(!listed.includes(ids[2]), 'the oldest of the 3 picks is no longer listed: a fresh re-check loses it');
+  });
+
+  test('(a) join-project.md validates the Join pick against the form list or with the setup run excluded', () => {
+    const s = pickSection();
+    const againstFormList = /(against|in) the list the form was built from|form'?s? (own )?list|list (that )?the form (was built|offered)/i.test(s);
+    const excludesSetup = /(ignor\w+|exclud\w+|without|except|skip\w*)[^.]{0,60}setup run'?s? (own )?(ID|ProjectID)|setup run'?s? (own )?(ID|ProjectID)[^.]{0,60}(ignored|excluded|skipped)/i.test(s);
+    assert.ok(againstFormList || excludesSetup, 'Join pick check names the form list or excludes the setup run own ID');
+  });
+
+  test('(b) a pick missing from a fresh list never silently becomes Start new', () => {
+    const s = pickSection();
+    const silentOverride = /no longer listed,? treat it as Start new and note `join: start new \(project gone\)`\.?(?! [^.]*(tell|ask|show|report|inform|tells)[^.]*CEO)/i;
+    const tellsCeo = /(tell|ask|show|report|inform|notify|tells|asks|shows|reports|informs|notifies)[^.]{0,80}(the )?CEO[^.]{0,120}(gone|no longer|not (listed|active)|start new)|(CEO|form)[^.]{0,80}(is told|are told|sees|asked again|re-?ask)/i;
+    if (/no longer listed|project gone|not listed/i.test(s)) {
+      assert.ok(tellsCeo.test(s) && !(silentOverride.test(s) && !tellsCeo.test(s)), 'a missing pick is told to the CEO, never a silent switch to Start new');
+    }
+  });
+
+  test('(b2) the Start new fallback is only described together with telling the CEO', () => {
+    const s = pickSection();
+    const mentionsFallback = /treat it as Start new/i.test(s);
+    if (mentionsFallback) assert.match(s, /\b(tell|tells|told|ask|asks|show|shows|inform|informs)\b[^.]*\bCEO\b|\bCEO\b[^.]*\b(is told|sees|is asked)\b/i, 'the fallback says the CEO is told');
+  });
+});

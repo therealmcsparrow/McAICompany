@@ -78,6 +78,7 @@ test('fixtures for this change are present, shaped and judged', () => {
     'block-glob-env-star.json': ['Glob', 'deny'],
     'block-grep-bang-then-env.json': ['Grep', 'deny'],
     'block-glob-bang-all.json': ['Grep', 'deny'],
+    'block-grep-bracket-brace-env.json': ['Grep', 'deny'],
   };
   for (const [name, [tool, verdict]] of Object.entries(want)) {
     const j = JSON.parse(fs.readFileSync(path.join(fixDir, name), 'utf8'));
@@ -94,6 +95,27 @@ test('Grep glob with a leading ! followed by a dotenv spelling denies', () => {
   denies(grep('!x **/.env*'), '!x space **/.env*');
   denies(grep('!x,**/.env*'), '!x comma **/.env*');
   denies(grep('!x **/.e*'), '!x space **/.e*');
+});
+
+// D-5 and D-3 rest: Grep splits glob on /\s+/ always; per piece on commas unless the piece
+// holds both { and } (then depth-0 commas, skipping [...] classes and \ escapes).
+test('D-5: Grep glob with a lone { in a class or escape still splits and denies', () => {
+  denies(grep('!a[{] **/.env*'), '!a[{] space **/.env*');
+  denies(grep('!a[{],**/.env*'), '!a[{] comma **/.env*');
+  denies(grep('!a[{] **/.e*'), '!a[{] space **/.e*');
+  denies(grep('!\\{ **/.env*'), '!\\{ space **/.env*');
+});
+
+test('D-3 rest: Grep glob without a ! part splits on space and comma and denies', () => {
+  denies(grep('x,.env'), 'x,.env');
+  denies(grep('x .env'), 'x .env');
+});
+
+test('D-5 keeps: ordinary multi-piece and brace globs pass', () => {
+  allows(grep('!{.company,node_modules,tests}/**'), 'negated brace exclusion');
+  allows(grep('**/{main-loop,lead-resume}.md'), 'md brace names');
+  allows(grep('**/*.{md,mjs}'), 'extension braces');
+  allows(grep('!x **/*.md'), '!x space md');
 });
 
 test('Glob pattern !x/** keeps the base commit verdict (deny)', () => {
