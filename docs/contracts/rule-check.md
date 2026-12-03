@@ -1,4 +1,6 @@
-# Contract: rule-check v2.2
+# Contract: rule-check v2.3
+
+v2.3 (Reviewer self-run; additive, `docs/adr/0007-contract-minor-versions.md`): `run` takes the flag `--no-tests` (no value, once, `run` only; else refusal as for any unknown flag). It runs every check except `node-test`, adds no row for it and prints the line `node-test skipped (--no-tests)`. Reviewers without the Lead's rows use it; the Lead's pre-filter stays the full `run`.
 
 v2.2 (Hook timeout stall fix; additive, `docs/adr/0007-contract-minor-versions.md`): Flow item 1: a reviewer without the Lead's rows no longer runs `run` itself; it reports the row `tool failed: node-test (not run)`. The Lead runs `run` to the end before any wave Step.
 
@@ -43,7 +45,7 @@ Rationale: `docs/adr/0010-tool-checks-by-id.md`, `docs/adr/0012-ruleset-stays-lo
 Every command takes `--root <dir>` (default: the current directory, which the Lead sets to the repo root). Tests pass a temp dir with fixture files (proj.M8) and never run `node-test` against the real repo, so the suite never calls itself.
 | Command | Result |
 |---|---|
-| `run --base <full id> --run <slug>` | after the argument, run-ref and graft checks (below) prints the binary rows (below), then runs every check bound to a rule in force (committed packs plus Project rules) over the judging diff from `<full id>` to `refs/heads/aico/<slug>`; prints one row per failure: `T-<n> \| <file>[:<line>] \| <problem> \| <rule-id>: <rule text, cut to 120 chars> \| <fix or "see rule">`; exit 0 (additive: never closes a review, never `status: done`, never consumes a Fix round) |
+| `run --base <full id> --run <slug> [--no-tests]` | (`--no-tests`, v2.3: skips `node-test` and prints `node-test skipped (--no-tests)`) after the argument, run-ref and graft checks (below) prints the binary rows (below), then runs every check bound to a rule in force (committed packs plus Project rules) over the judging diff from `<full id>` to `refs/heads/aico/<slug>`; prints one row per failure: `T-<n> \| <file>[:<line>] \| <problem> \| <rule-id>: <rule text, cut to 120 chars> \| <fix or "see rule">`; exit 0 (additive: never closes a review, never `status: done`, never consumes a Fix round) |
 | `text --base <full id> --run <slug>` | prints the `--text` diff of every `text shown as binary` path, control bytes escaped ("Binary rows and `text`"); no other argument is accepted; exit 0, 1 on a git failure (`tool failed: text`), 3 on a refusal |
 | `list` | prints `<rule-id> <check-id>` for every binding, so a reviewer knows which rules a tool already covers; exit 0 |
 | `slices <senior-engineer handoff>` | checks `## Rules per task`: every task line lists every security Must (IDs with `-SEC` and every rule in a committed pack's `## Security`; a row may use `base`, expanded from `## Base rules`, v2.1); prints the gaps; exit 1 when any (AC23). Fix round 4, additive: when the Handoff's folder has a `rules/` folder, it also checks the slice files ("Slice files"): each row has its file and each file equals a fresh render byte for byte; `slice missing: <task>`, `slice stale: <task>` or `slice without row: <file>` are gaps too |
@@ -99,7 +101,7 @@ An attribute (`-diff`, `binary`) or a driver with `diff.<x>.binary=true` in `.gi
 Only full absence is quiet; a half-present ruleset fails closed. The binary rows above print first in every case. With `no ruleset`, `--write` writes nothing and builders get no `Rule slice:` line.
 
 ## Flow (AC22)
-1. Tool checks run first: the Lead runs `run --base <Base commit> --run <slug>` with the pre-filter and passes the rows (and `list`) to the reviewer. A reviewer without those rows reports `tool failed: node-test (not run)` and does not start the suite. The caller gives that command the longest wait its shell tool allows (Claude Code Bash: 600000 ms), because `node-test` alone may take up to 480 s (v1.4).
+1. Tool checks run first: the Lead runs `run --base <Base commit> --run <slug>` with the pre-filter and passes the rows (and `list`) to the reviewer. A reviewer without those rows reports `tool failed: node-test (not run)`; it runs `run --no-tests --base <Base commit> --run <slug>` itself, which skips node-test and never starts the suite. The caller gives that command the longest wait its shell tool allows (Claude Code Bash: 600000 ms), because `node-test` alone may take up to 480 s (v1.4).
 2. A `T-` row blocks only after the reviewer confirms it: confirmed → a Blocking row with the same `T-` ID (`handoff` v1.1); rejected → a Nit row `T-<n> | <file>[:<line>] | not confirmed | <why> | none` (the `handoff` v1.1 part 2 Nit form, same `T-` ID).
 3. A tool that cannot run, crashes or times out is a `T-` row `tool failed: <check-id>`, never silence. `check.mjs` exiting 1 on `ERROR` lines is not a crash.
 4. `drift` runs in `npm test` (`scripts/rule-check.test.mjs`): on fixtures always, and on the real `<root>` when `.company/standards.md` exists (the test is skipped with `no ruleset` otherwise, as in CI). The Lead also runs `drift` after each ruleset sign-off and before the Ship Gate, where the real files exist.

@@ -9,6 +9,7 @@ All notable changes to the aico plugin. Versions follow the plugin's own release
 - Setting `pipeline.auto_triage` (`on` or `off`, default `on`): the Lead runs triage first for a feature or fix. New Auto triage row on the settings page; the Short path hint is reworded. `aico-settings` v4.2.
 
 ### Fixed
+- Reviewers without the Lead's rule-check rows run `rule-check run --no-tests` (new flag, skips `node-test`) instead of the full suite. rule-check contract v2.3.
 - cap.M2: the Stop guard blocks a Lead stop while background Steps still run (drain block has its own rule and reason). Hook-event contract v1.6, context-guard v3.2.
 
 ## [0.48.0] - 2026-11-28
