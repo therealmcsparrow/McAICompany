@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.3.0 — 2026-12-03
+- Finished items are archived, then removed. When an item from roadmap, todo, tofix, cooler or brainstorms is finished, it is copied to `.company/archive/<list>/` with the date and result, then deleted from the list. Rule in `aico:lead`; brainstorm, feature and fix point to it.
+
 ## 1.2.1 — 2026-12-03
 - The status line shows "aico vX.Y.Z" again. A tiny mod reads plugin.json once at session start. It has no tool-call hooks.
 
