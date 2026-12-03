@@ -22,6 +22,13 @@ describe('AC7 triage skill', () => {
   test('form line names the skipped Roles', () => {
     assert.ok(t.includes('short path: skips security, architect and Senior Engineer'));
   });
+  test('step 3 always adds the feature skip line, no settings condition (R-8)', () => {
+    const s3 = step(t, 3);
+    const clause = s3.slice(s3.indexOf('for a `route feature`'), s3.indexOf('**→ Brief Gate**'));
+    assert.ok(clause.length > 0, 'route feature clause found');
+    assert.match(clause, /always add "short path: skips security, architect and Senior Engineer/);
+    assert.doesNotMatch(clause, /pipeline\.short_path|gates\.brief|only when|else name the full route/);
+  });
   test('issue is run for a feature too', () => {
     assert.match(t, /triage issue[\s\S]{0,400}feature|feature[\s\S]{0,400}triage issue/);
     assert.match(t, /`aico:feature` checks it|feature[^.]*checks it/);
