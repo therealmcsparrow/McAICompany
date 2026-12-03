@@ -97,13 +97,28 @@ test('Grep glob with a leading ! followed by a dotenv spelling denies', () => {
   denies(grep('!x **/.e*'), '!x space **/.e*');
 });
 
-// D-5 and D-3 rest: Grep splits glob on /\s+/ always; per piece on commas unless the piece
-// holds both { and } (then depth-0 commas, skipping [...] classes and \ escapes).
+// Grep splits a glob on /\s+/; a piece holding both { and } is split on commas at brace depth 0
+// (skipping [...] classes and \ escapes), any other piece on every comma.
 test('D-5: Grep glob with a lone { in a class or escape still splits and denies', () => {
   denies(grep('!a[{] **/.env*'), '!a[{] space **/.env*');
   denies(grep('!a[{],**/.env*'), '!a[{] comma **/.env*');
   denies(grep('!a[{] **/.e*'), '!a[{] space **/.e*');
   denies(grep('!\\{ **/.env*'), '!\\{ space **/.env*');
+});
+
+test('Grep brace piece with a depth-0 comma is split and each part judged', () => {
+  const long = '!{' + 'a'.repeat(3985) + '},**/.e?v';
+  for (const g of ['!{a},**/.env*', '!{a},**/.e?v', '!{a},**/.en[v]', '!a[}]{b},**/.env*',
+    '!a[[{]]{b},**/.env*', '!a\\{x\\},**/.env*', '!{a}x,{b},**/.env*', long,
+    '{a},.env', '{a,b},.env', '{.git},*', '!{a},*', '!{a},.*']) {
+    denies(grep(g), g.slice(0, 40));
+  }
+});
+
+test('Grep brace piece keeps: commas inside braces and escaped commas stay one part', () => {
+  allows(grep('!{a}\\,**/.env*'), 'escaped comma after brace');
+  allows(grep('!{a,b},**/*.md'), 'depth-0 comma then md glob');
+  allows(grep('{a,b}/**/*.md'), 'braces only');
 });
 
 test('D-3 rest: Grep glob without a ! part splits on space and comma and denies', () => {

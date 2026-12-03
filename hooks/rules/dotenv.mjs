@@ -283,14 +283,36 @@ function deniesExclusion(text, budget) {
   return alternatives.some((alt) => literalDotenv(alt));
 }
 
+// Splits a piece holding both `{` and `}` on commas at brace depth 0, skipping `[...]` classes
+// and escapes. `escape` matches an escape plus the escaped character, one way per host.
+function splitBraceCommas(piece, escape) {
+  const scan = new RegExp(`${escape}|\\[[!^]?\\]?[^\\]]*\\]|[{},]`, 'g');
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (const m of piece.matchAll(scan)) {
+    const t = m[0];
+    if (t === '{') depth++;
+    else if (t === '}') depth = Math.max(0, depth - 1);
+    else if (t === ',' && depth === 0) {
+      parts.push(piece.slice(start, m.index));
+      start = m.index + 1;
+    }
+  }
+  parts.push(piece.slice(start));
+  return parts;
+}
+
 // Splits a Grep glob as the Grep tool does: on whitespace always; a piece holding both `{` and
-// `}` stays whole, any other piece is split on every comma.
+// `}` on commas at brace depth 0, any other piece on every comma. The escape rule differs per
+// host, so the parts of both rules are judged.
 function grepGlobParts(raw) {
   const parts = [];
   for (const piece of raw.split(/\s+/)) {
     if (piece === '') continue;
-    if (piece.includes('{') && piece.includes('}')) parts.push(piece);
-    else for (const p of piece.split(',')) if (p !== '') parts.push(p);
+    if (piece.includes('{') && piece.includes('}')) {
+      for (const escape of ['\\\\,', '\\\\[\\s\\S]']) for (const p of splitBraceCommas(piece, escape)) if (p !== '') parts.push(p);
+    } else for (const p of piece.split(',')) if (p !== '') parts.push(p);
   }
   return parts;
 }
