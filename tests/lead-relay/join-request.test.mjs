@@ -45,9 +45,8 @@ const opt = (label) => ({ label, description: `${label} desc` });
 const joinQs = (labels) => [{ q: 'Start a new project or join one?', header: 'Project', multi: false, options: labels.map(opt) }];
 const START_JOIN = [`Start new`, `Join ${ID}`];
 
-let seq = 0;
 function openWith(fx, content, kind = 'ask') {
-  const file = path.join(fx.root, `q-${seq++}.json`);
+  const file = path.join(fx.root, '.company', 'work', SLUG, 'join-form.json');
   fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
   const r = relay(fx, ['open', SLUG, kind, file]);
   return { ...r, id: /^form: (f\d\d)$/m.exec(r.out)?.[1] ?? null };
