@@ -52,6 +52,8 @@ The form offers:
 - Join `<ProjectID>`, one pick per active project, at most 3 IDs shown. Join is the recommended pick and goes first, because splitting one project into two is the problem this rule fixes.
 - Start new, the last pick. One click.
 
+The Lead opens this form with `lead-relay open` in the newest running run of the first project `run-state projects --json` lists (the recommended Join pick), because `open` needs an existing running run and main resumes with that slug. The questions file is the object form `{ "questions": [...], "request": "<the CEO Request>" }`, written with the Write tool, so no shell line carries the Request. After the answer, Start new and Join both take the Request from `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" lead-relay read '<slug>' <id> --json` (field `request`).
+
 Show a project description in the form only after the proj.M-SEC9 check, never raw. When the check fails, show the ID alone.
 
 ## What each pick does

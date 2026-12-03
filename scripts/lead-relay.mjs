@@ -22,6 +22,7 @@ const MAX_ARG = 4096;
 const MAX_STDIN = 64 * 1024;
 const MAX_INPUT = 64 * 1024;
 const MAX_OTHER = 2000;
+const MAX_REQUEST = 8000;
 const MAX_TEXT = 500;
 const MAX_RUNS = 200;
 const SELF_EXIT_MS = 1000;
@@ -190,6 +191,16 @@ function cmdOpen(root, [slug, kind, file, ...more]) {
   if (text === null) refuse('questions file unreadable');
   let parsed;
   try { parsed = JSON.parse(text); } catch { refuse('questions file is not JSON'); }
+  let request = null;
+  if (isObj(parsed)) {
+    if (Object.keys(parsed).some((k) => k !== 'questions' && k !== 'request')) refuse('questions file has an unknown key');
+    if (Object.hasOwn(parsed, 'request')) {
+      const r = parsed.request;
+      if (typeof r !== 'string' || r.length < 1 || r.length > MAX_REQUEST || r.includes('\0')) refuse('request not accepted');
+      request = r;
+    }
+    parsed = Object.hasOwn(parsed, 'questions') ? parsed.questions : null;
+  }
   const questions = checkQuestions(kind, parsed);
   const rows = loadRows(f);
   const open = openForms(rows);
@@ -200,7 +211,7 @@ function cmdOpen(root, [slug, kind, file, ...more]) {
   let n = 1;
   while (n < 100 && used.has(`f${String(n).padStart(2, '0')}`)) n++;
   if (n > 99) refuse('no free form id');
-  const row = { v: 1, at, ev: 'open', id: `f${String(n).padStart(2, '0')}`, kind, questions };
+  const row = { v: 1, at, ev: 'open', id: `f${String(n).padStart(2, '0')}`, kind, questions, ...(request === null ? {} : { request }) };
   appendRow(f, row);
   const w = handover(['write', slug], root);
   const m = /^wrote (.+)$/m.exec(w.out);
@@ -231,7 +242,9 @@ function cmdRead(root, args) {
   if (!form) refuse('no such form');
   const ans = rows.filter((r) => r.ev === 'answer' && r.id === form.id).pop();
   const view = !ans ? null : json ? ans : { ...ans, answers: ans.answers.map((a) => ({ labels: a.labels, other: a.other === null ? null : shown(a.other) })) };
-  return `${JSON.stringify(form)}\n${view ? `answer: ${JSON.stringify(view)}` : 'answer: none'}\n`;
+  const req = typeof form.request === 'string' ? form.request : null;
+  const formView = { ...form, request: req === null || json ? req : `request (${req.length} chars, sha256:${sha8(req)})` };
+  return `${JSON.stringify(formView)}\n${view ? `answer: ${JSON.stringify(view)}` : 'answer: none'}\n`;
 }
 
 // ---- hook adapters -----------------------------------------------------------------------------------------------

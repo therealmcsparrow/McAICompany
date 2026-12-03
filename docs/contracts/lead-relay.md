@@ -1,4 +1,6 @@
-# Contract: lead-relay v1.2
+# Contract: lead-relay v1.3
+
+v1.3 (task P20261203.000002-T4, minor): the `open` questions file may be an object `{ "questions": [...], "request": "<text>" }` besides the plain array. `request` is the CEO Request kept with a join form: a string of 1-8000 characters, no NUL, stored verbatim in the `open` row as `request`, never truncated; refused as `refused: request not accepted` (the value is never echoed) when it is not a string, is empty, is longer or holds a NUL; any other key next to `questions` is refused (`refused: questions file has an unknown key`). `read --json` returns `request` in the form row (`null` when absent); every other output (STATUS block, `again`, `result`, plain `read` without `--json`, logs) shows at most `request (<length> chars, sha256:<first 8 hex>)`. The resume prompt rule is unchanged.
 
 v1.2 (task P20261123.000002/01-fix, minor): `open` refuses, for `gate:*` kinds, an option `result` that is not `passed`, `changed` or `stopped` (the words `run-state gate` accepts; before, any 1-20 lower-case letters passed, so a first Ship Gate form with `approve` recorded a pick no `gate` call could match). Approve=`passed`, Change=`changed`, Stop=`stopped`.
 
