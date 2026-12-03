@@ -18,4 +18,4 @@ The short boot path of a Lead session that starts or resumes a run after a hand-
 - Other `references/` files and `lead-handover.md` as a whole. Open a section only for its case: `## Every run after a hand-over` (base commit, `unknown` values mean run as high), `## Ledger exit 4`, `## Step groups`, `## Ship Gate`.
 - Any other skill (never `update-config`, whose body is 319 KB).
 
-Base commit for every later dispatch is the Lead Handoff's `base-commit` (or the `read` line), never a Role's file. The records beat the summary.
+Base commit for every later dispatch is the Lead Handoff's `base-commit` (or the `read` line), never a Role's file. A resumed Lead sends no `Fix base:` until its own `reviewed` call succeeds (the Fix base is only this session's own `reviewed` call); `refused: reviewed set` means none for the rest of the session, never a value from `read` or a Role's file. The records beat the summary.

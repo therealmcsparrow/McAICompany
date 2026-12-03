@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Review depth (contract: docs/contracts/review-depth.md v1.4). Node built-ins only.
-// Usage: node scripts/review-depth.mjs (<base> --run <name> | --staged | --worktree) [--risk low|medium|high] [--repo <dir>] [--json [--lines]]
+// Review depth (contract: docs/contracts/review-depth.md v1.5). Node built-ins only.
+// Usage: node scripts/review-depth.mjs (<base> --run <name> [--since <fix base>] | --staged | --worktree) [--risk low|medium|high] [--repo <dir>] [--json [--lines]]
 // Review depth follows the paths a diff touches, never the builder's label.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,6 +110,8 @@ export function analyze(paths, { core = [], modules = [], risk, limit = MAX_PATH
   return { depth, paths: listed, reasons, truncated: paths.length > limit };
 }
 
+const SINCE_REFUSAL = '--since needs a full object id with a base';
+
 class Refused extends Error {}
 
 function refuse(msg) {
@@ -117,7 +119,7 @@ function refuse(msg) {
 }
 
 function parseArgs(argv) {
-  const opts = { sha: undefined, run: undefined, staged: false, worktree: false, json: false, lines: false, repo: undefined, risk: undefined };
+  const opts = { sha: undefined, since: undefined, run: undefined, staged: false, worktree: false, json: false, lines: false, repo: undefined, risk: undefined };
   const flag = (key) => {
     if (opts[key]) refuse('unexpected argument');
     opts[key] = true;
@@ -136,6 +138,10 @@ function parseArgs(argv) {
       if (opts.run !== undefined) refuse('unexpected argument');
       opts.run = argv[++i];
       if (typeof opts.run !== 'string' || runRef(opts.run) === null) refuse('--run needs a run name');
+    } else if (a === '--since') {
+      if (opts.since !== undefined) refuse(SINCE_REFUSAL);
+      opts.since = argv[++i] ?? '';
+      if (!FULL_SHA.test(opts.since)) refuse(SINCE_REFUSAL);
     } else if (a === '--staged') flag('staged');
     else if (a === '--worktree') flag('worktree');
     else if (a === '--json') flag('json');
@@ -143,6 +149,7 @@ function parseArgs(argv) {
     else if (opts.sha === undefined && !a.startsWith('-')) opts.sha = a;
     else refuse('unexpected argument');
   }
+  if (opts.since !== undefined && opts.sha === undefined) refuse(SINCE_REFUSAL);
   const modes = (opts.sha !== undefined) + opts.staged + opts.worktree;
   if (modes !== 1) refuse('give one of <base>, --staged, --worktree');
   if (opts.sha !== undefined && !FULL_SHA.test(opts.sha)) refuse('base must be a full object id (40 or 64 hex)');
@@ -207,7 +214,7 @@ function listLines(git, mode, endpoints) {
 }
 
 function readLines(opts, git) {
-  if (opts.sha !== undefined) return listLines(git, [], [opts.sha, runRef(opts.run)]);
+  if (opts.sha !== undefined) return listLines(git, [], [opts.since ?? opts.sha, runRef(opts.run)]);
   const staged = () => listLines(git, ['--cached'], []);
   if (opts.staged || !hasHead(git)) return staged();
   const out = listLines(git, [], ['HEAD']);
@@ -227,11 +234,17 @@ function hasHead(git) {
 }
 
 function readPaths(opts, git) {
-  if (opts.sha !== undefined) return listPaths(git, [], [opts.sha, runRef(opts.run)]);
+  if (opts.sha !== undefined) return listPaths(git, [], [opts.since ?? opts.sha, runRef(opts.run)]);
   const staged = () => listPaths(git, ['--cached'], []);
   if (opts.staged) return staged();
   if (!hasHead(git)) return [...new Set([...staged(), ...untrackedPaths(git)])];
   return [...new Set([...listPaths(git, [], ['HEAD']), ...staged(), ...untrackedPaths(git)])];
+}
+
+// True only when `a` is an ancestor of (or equal to) `b`: exit 0 yes; 1 no and every other outcome both fail the range.
+function isAncestor(git, a, b) {
+  const r = git.run(['merge-base', '--is-ancestor', '--end-of-options', a, b]);
+  return !r.failed && !r.overflow && r.status === 0;
 }
 
 function full(opts, head, reason) {
@@ -253,7 +266,7 @@ function answer(argv, seam) {
   const opts = parseArgs(argv);
   const repo = opts.repo === undefined ? undefined : resolveRepo(opts.repo);
   const source = opts.sha !== undefined ? 'base' : opts.staged ? 'staged' : 'worktree';
-  const head = { v: 1, source, base: opts.sha ?? null, tier: opts.risk ?? 'unknown' };
+  const head = { v: 1, source, base: opts.sha ?? null, ...(opts.since === undefined ? {} : { since: opts.since }), tier: opts.risk ?? 'unknown' };
   if (source === 'base' && opts.run === undefined) return full(opts, head, 'no run ref');
   const opened = openGit(repo ?? process.cwd(), seam);
   if (!opened.ok) return full(opts, head, opened.reason === 'git unavailable' ? 'diff unavailable' : opened.reason);
@@ -262,7 +275,9 @@ function answer(argv, seam) {
     if (git.head() !== `${runRef(opts.run)}\n`) return full(opts, head, 'head not on run branch');
     const length = git.objectLength();
     if (length !== 0 && opts.sha.length !== length) return full(opts, head, 'diff unavailable');
+    if (opts.since !== undefined && !(isAncestor(git, opts.sha, opts.since) && isAncestor(git, opts.since, runRef(opts.run)))) return full(opts, head, 'fix range unavailable');
   }
+  const risk = opts.since === undefined ? opts.risk : undefined;
   let paths;
   try {
     paths = readPaths(opts, git);
@@ -285,10 +300,10 @@ function answer(argv, seam) {
   if (profile === null) return full(opts, head, 'core unknown at base');
   const core = coreFromProject(profile);
   if (opts.json) {
-    const a = analyze(paths, { core, modules: modulesFromProject(profile), risk: opts.risk, lines });
+    const a = analyze(paths, { core, modules: modulesFromProject(profile), risk, lines });
     return JSON.stringify({ ...head, depth: a.depth, paths: a.paths, reasons: a.reasons, truncated: a.truncated }) + '\n';
   }
-  const { depth, reasons } = classify(paths, { core, risk: opts.risk });
+  const { depth, reasons } = classify(paths, { core, risk });
   return [depth, ...reasons].join('\n') + '\n';
 }
 

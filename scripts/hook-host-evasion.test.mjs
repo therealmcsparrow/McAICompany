@@ -110,7 +110,7 @@ describe('self-protect shell fixtures through the real host in main, the Lead an
   test('every shell block fixture names a run record', () => {
     for (const name of SP_FIXTURES.filter((n) => n.startsWith('block-'))) {
       const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'hooks', 'fixtures', SP_DIR, name), 'utf8'));
-      assert.match(j.tool_input.command, /(?:guard|forms|run-state)\.jsonl|-EncodedCommand/, name);
+      assert.match(j.tool_input.command, /(?:guard|forms|run-state|lead-handover)\.jsonl|-EncodedCommand/, name);
     }
   });
 
