@@ -1,6 +1,6 @@
 {
   "name": "aico",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "McSparrow: a slim AI company for Claude Code. Role agents and Playbooks driven from the main session on top of superpowers. No hooks.",
   "author": {
     "name": "McSparrow"
