@@ -27,6 +27,7 @@ export const PIPELINE_DEFAULTS = {
   dispatch: 'parallel',
   parallel_cap: 4,
   short_path: 'on',
+  auto_triage: 'on',
   worktrees: 'off',
   context_cap: CONTEXT_CAP_DEFAULT,
   plan_review: 'off',
@@ -262,6 +263,7 @@ const PIPELINE_RULES = {
   dispatch: oneOf(DISPATCH),
   parallel_cap: { ok: (v) => Number.isInteger(v) && v >= 3 && v <= 5, msg: 'pipeline.parallel_cap must be a whole number from 3 to 5' },
   short_path: { ok: (v) => v === 'on' || v === 'off', msg: 'pipeline.short_path must be on or off' },
+  auto_triage: { ok: (v) => v === 'on' || v === 'off', msg: 'pipeline.auto_triage must be on or off' },
   context_cap: CONTEXT_CAP,
   plan_review: { ok: (v) => v === 'on' || v === 'off', msg: 'pipeline.plan_review must be off or on' },
   worktrees: { ok: (v) => v === 'on' || v === 'off', msg: 'pipeline.worktrees must be off or on' }
@@ -940,6 +942,7 @@ export function resolveSettings({ home, cwd, pluginRoot = DEFAULT_PLUGIN_ROOT } 
     dispatch: pick(project.pipeline?.dispatch, user.pipeline?.dispatch, PIPELINE_DEFAULTS.dispatch)[0],
     parallel_cap: pick(project.pipeline?.parallel_cap, user.pipeline?.parallel_cap, PIPELINE_DEFAULTS.parallel_cap)[0],
     short_path: resolveShortPath(user, project, p.warnings.length > 0, ignored),
+    auto_triage: pick(project.pipeline?.auto_triage, user.pipeline?.auto_triage, PIPELINE_DEFAULTS.auto_triage)[0],
     worktrees: userOnly(user, project, 'worktrees', ignored),
     context_cap: capValue,
     plan_review: pick(project.pipeline?.plan_review, user.pipeline?.plan_review, PIPELINE_DEFAULTS.plan_review)[0],
