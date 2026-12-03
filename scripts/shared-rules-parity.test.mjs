@@ -38,7 +38,8 @@ function parity(script, args, cwd = tmp) {
   const a = run(A, script, args, cwd);
   const b = run(B, script, args, cwd);
   // rule-check v1.7 (plan C15) added the `standing` command, so its usage text gains one line; drop it before comparing.
-  const planned = t => t.replace(/^ {2}standing --write \| standing check\r?\n/m, '');
+  // rule-check run gained `[--no-tests]` (this run); it is dropped from the usage line too.
+  const planned = t => t.replace(/^ {2}standing --write \| standing check\r?\n/m, '').replace(/(run --base <full id> --run <name> \[--handoff <file>\]) \[--no-tests\]/, '$1');
   if (script === 'rule-check.mjs') Object.assign(b, { stdout: planned(b.stdout), stderr: planned(b.stderr) });
   // rule-check v2.0 removed `fill-security`, so the base tree's usage text loses that line before comparing.
   const dropped = t => t.replace(/^ {2}fill-security <standards\.md> --packs <dir>\r?\n/m, '');

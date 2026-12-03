@@ -68,7 +68,7 @@ Unsure of the size or risk, or whether a request even needs a full Playbook, and
 | Privacy, terms, licenses, GDPR | `aico:legal` |
 | Check that every claim in a report or public text is cited; blocks, never rewrites | `aico:editor` |
 
-Anything that changes code ends with code-reviewer ∥ qa ∥ security (parallel, as in `aico:feature`) before the Ship Gate. Content-only work ends with legal if it makes claims, collects data or states terms.
+Anything that changes code ends with code-reviewer ∥ qa ∥ security (parallel, as in `aico:feature`) before the Ship Gate; the full suite runs only when no Step is running. Content-only work ends with legal if it makes claims, collects data or states terms.
 
 ## 3. Route check
 Show the CEO the route (numbered Steps, ∥ for parallel, Gates marked) plus your one-line reading of the goal, then ask in a form (Approve / Change / Stop; `aico:pipeline`). This is the Brief Gate only when the route has no product-manager Step; otherwise the Brief Gate comes after the brief. Then run the route via `aico:pipeline`.

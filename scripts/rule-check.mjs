@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tool checks bound to ruleset rules by ID (contract: docs/contracts/rule-check.md v2.1). Node built-ins only.
+// Tool checks bound to ruleset rules by ID (contract: docs/contracts/rule-check.md v2.3). Node built-ins only.
 // Rule text is data: it is printed and hashed, never run or put into a command (agentsec.M-SEC7).
 // Tools run with spawnSync and an argument array, never through a shell (node.M-SEC1).
 import crypto from 'node:crypto';
@@ -54,7 +54,7 @@ const GIT_TIMEOUT_MS = 60000;
 const JUDGING = { id: 'judging-diff', text: 'binary is decided by content, never by attributes' };
 const USAGE = [
   'usage: rule-check.mjs <command> [--root <dir>]',
-  '  run --base <full id> --run <name> [--handoff <file>]',
+  '  run --base <full id> --run <name> [--handoff <file>] [--no-tests]',
   '  text --base <full id> --run <name>',
   '  list',
   '  slices <senior-engineer handoff> [--write]',
@@ -648,6 +648,11 @@ function cmdRun(a, opts) {
       continue;
     }
     const before = lines.length;
+    if (id === 'node-test' && a.noTests) {
+      lines.push('node-test skipped (--no-tests)');
+      progress?.done(id, true);
+      continue;
+    }
     let result;
     if (b.argv) result = checkArgv(id, b.argv, ctx);
     else if (id === 'aico-check') result = checkAico(ctx);
@@ -1028,7 +1033,7 @@ function cmdStanding(a) {
 function parseArgs(args) {
   const [command, ...rest] = args;
   const allowed = {
-    run: ['--root', '--base', '--run', '--handoff'], text: ['--base', '--run'], list: ['--root'], slices: ['--root', '--write'], drift: ['--root'], standing: ['--root', '--write']
+    run: ['--root', '--base', '--run', '--handoff', '--no-tests'], text: ['--base', '--run'], list: ['--root'], slices: ['--root', '--write'], drift: ['--root'], standing: ['--root', '--write']
   };
   if (!command || !Object.hasOwn(allowed, command)) throw new Refusal(USAGE);
   const code = command === 'run' || command === 'text' ? 3 : 2;
@@ -1038,7 +1043,7 @@ function parseArgs(args) {
     const arg = rest[i];
     if (arg.startsWith('--')) {
       if (!allowed[command].includes(arg) || Object.hasOwn(opts, arg)) throw new Refusal(USAGE, code);
-      if (arg === '--write') {
+      if (arg === '--write' || arg === '--no-tests') {
         opts[arg] = true;
         continue;
       }
@@ -1080,7 +1085,7 @@ export function main(args, options = {}) {
     }
     if (!isDir) throw new Refusal('bad root');
     if (judging) exactOrRefuse(root, workParts(slug));
-    const a = { root, base, run: slug, positional, handoff: null, write: opts['--write'] === true };
+    const a = { root, base, run: slug, positional, handoff: null, write: opts['--write'] === true, noTests: opts['--no-tests'] === true };
     if (opts['--handoff'] !== undefined) {
       const abs = path.resolve(root, opts['--handoff']);
       const inside = path.relative(root, abs);
