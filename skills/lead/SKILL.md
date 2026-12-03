@@ -16,16 +16,16 @@ You, the main session, are the Lead. Never spawn a Lead agent. Dispatch Roles as
 5. **Review**: one `aico:code-reviewer` on the diff. It looks for bugs and also proves the change valid. Each acceptance criterion has a passing test that fails when the code is broken on purpose, then the code is restored (`aico:review`). Add `aico:security` only for auth, user input, secrets, payments or personal data. Non-code work: one `aico:editor` or the Playbook's named checker.
 6. **Fix**: at most one round, only for real defects (wrong behaviour, security hole, failing test, spec miss). Wording, naming and style are nits: list them at the gate. A defect left after one round goes to the CEO at the gate.
 7. **Verify once**: run the project's test suite once (superpowers:verification-before-completion), never inside a review.
-8. **Ship Gate**: one AskUserQuestion with summary, test result, proof (each criterion: test passes, fails when broken), nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks.
+8. **Ship Gate**: one AskUserQuestion with summary, test result, proof (each criterion: test passes, fails when broken), nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks. On Approve, nits left unfixed are added to `.company/nits`.
 
 Need a decision mid-run only when a Role truly cannot go on without one.
 
 ## Finished items: archive, then remove
-Work lists live in `.company/`: `roadmap/`, `todo`, `tofix`, `cooler/` and `brainstorms/` (a folder of files or one list file). When an item from any of them is finished, do two things without asking:
+Work lists always live in `.company/`, never in the repo or `docs/`: `roadmap/`, `todo`, `tofix`, `cooler/`, `brainstorms/`, `nits` and `lessons.md` (each a folder of files or one list file). Create a list there when it is first needed. When an item from any of them is finished, do two things without asking:
 1. Copy it to `.company/archive/<list>/`, adding the date and the result (PR or commit, or the brainstorm outcome).
 2. Delete it from the list. For a file per item, delete the file. For a list file, remove the line or section.
 
-An item is finished when its Ship Gate is approved, or, for a brainstorm, when its outcome is decided. Never delete an item without archiving it first.
+An item is finished when its Ship Gate is approved, or, for a brainstorm, when its outcome is decided. A nit is finished when it is fixed. A lesson is finished when it has been turned into a rule in a skill or agent, or the CEO drops it. Never delete an item without archiving it first.
 
 ## Long runs (no CEO action needed)
 - **Short reports**: tell every Role its final message is at most 15 lines. Details stay in the repo (diff, test files); never paste diffs or full logs into the chat.
