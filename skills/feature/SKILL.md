@@ -35,7 +35,7 @@ Run with `aico:pipeline`. Roles and lanes run per the tier set (aico:pipeline re
 2f. Plan check, no Gate: plan-check and tier-path.md step 8 check the plan, then the builders start. A `block` verdict or a refused `plan-tasks begin` or `next` is one Fix / Stop form.
 3. Builders, one Step per Module, in parallel when their Contracts are settled: `aico:backend-engineer` / `aico:frontend-engineer` / `aico:desktop-engineer` / `aico:ai-data-engineer` / `aico:game-engineer`, as the Module map says. QA-first (plan-tasks): each builder follows its QA task, whose tests already exist and are red; builders never edit a `qa-owned` test file.
 3b. Assets the build needs: `aico:brand-artist` / `aico:motion-artist` / `aico:game-artist`, in parallel with the builders.
-4. `aico:code-reviewer` ∥ `aico:qa` ∥ the lanes below. Fix rounds per `aico:pipeline` (max `pipeline.fix_rounds`, default 2). Usability S1 findings count as Blocking. Skipped lanes are named in the Ship Gate summary.
+4. `aico:code-reviewer` ∥ `aico:qa` ∥ the lanes below. No full suite in this wave (only after it closes). Fix rounds per `aico:pipeline` (max `pipeline.fix_rounds`, default 2). Usability S1 findings count as Blocking. Skipped lanes are named in the Ship Gate summary.
    - `aico:security` when `lanes.security` is on (`aico:pipeline` §1.7), when in the tier set.
    - `aico:senior-engineer` (compliance) when `lanes.compliance` is on (`aico:pipeline` §1.7), when in the tier set.
    - `aico:legal` when `lanes.legal` is on (`aico:pipeline` §1.7), or is `auto` (the default) and the feature adds AI, payments or personal data, per `aico:eu-compliance`.

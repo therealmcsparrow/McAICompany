@@ -7,7 +7,7 @@ Before every Ship Gate form, once the last review is clean, run
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs" ship-check '<slug>' --base <Base commit> --branch '<branch>' --acs <acs> [--baseline '<run>,<run>,<run>']`.
 - `--branch` is the printed `branch:` value; `--acs` the Brief's ACs shipped.
 - It runs eight checks, always all, in order: `tree`, `contests`, `drift`, `ledger`, `review-loop`, `tier`, `lead`, `worktrees`. One block per check: `ok`, `block`, or `info`. Last line: `ship-check: <b> blocking, <i> info`.
-- Run the full test suite once, in the foreground, after this call; quote its result line. `ship-check` never runs it.
+- Run the full test suite once, in the foreground, after this call and only after all review, QA and security Steps are closed; quote its result line. `ship-check` never runs it.
 - Exit 0: put the `info` lines (cost, `lead peak`, untracked) in the Ship Gate summary. Exit 1: name each `block` line in the summary and clear it first. Exit 2: you passed a bad argument; fix it, nothing ran.
 - A `block` is never ignored; a cost or `lead peak` line never blocks.
 
