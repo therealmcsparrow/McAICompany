@@ -1371,8 +1371,8 @@ function showLevel(level) {
 }
 const REFUSED_PERSONALITY = /^(user|project) roles\.([a-z0-9-]+)\.personality\.([a-z_]+): /;
 // Maps server refusal lines to fields by their leading path. The text comes from the page, never from the line.
-const PLAN_LABELS = { policy: 'Policy', runs: 'Verdict runs', parallel_cap: 'Parallel cap', short_path: 'Short path', context_cap: 'Context cap' };
-const PLAN_IDS = { policy: (l) => `pc-policy-${l}`, runs: (l) => `pc-runs-${l}`, parallel_cap: (l) => `parallel-cap-${l}`, short_path: (l) => `short-path-${l}`, context_cap: (l) => `context-cap-${l}` };
+const PLAN_LABELS = { policy: 'Policy', runs: 'Verdict runs', parallel_cap: 'Parallel cap', short_path: 'Short path', auto_triage: 'Auto triage', context_cap: 'Context cap' };
+const PLAN_IDS = { policy: (l) => `pc-policy-${l}`, runs: (l) => `pc-runs-${l}`, parallel_cap: (l) => `parallel-cap-${l}`, short_path: (l) => `short-path-${l}`, auto_triage: (l) => `auto-triage-${l}`, context_cap: (l) => `context-cap-${l}` };
 const REFUSED_CONTEXT_CAP = /^(user|project) context_cap(?![a-z_])/;
 // The live record, else one for the hidden level so its refusal is still counted and linked.
 function planRecAt(level, key) {
@@ -1438,6 +1438,15 @@ function mapRefusals(lines) {
       srec.stickyValue = srec.control.value;
       if (srec.ghost) ghostPlanText(srec, srec.sticky);
       if (!plan.includes(srec)) plan.push(srec);
+      continue;
+    }
+    const am = REFUSED_AUTO_TRIAGE.exec(line);
+    const arec = am && planRecAt(am[1], 'auto_triage');
+    if (arec) {
+      arec.sticky = `Error: ${arec.label} ${AUTO_TRIAGE_REFUSAL}`;
+      arec.stickyValue = arec.control.value;
+      if (arec.ghost) ghostPlanText(arec, arec.sticky);
+      if (!plan.includes(arec)) plan.push(arec);
       continue;
     }
     const um = REFUSED_USER_ONLY.exec(line);
@@ -1863,7 +1872,14 @@ function parallelCapRow(tbody, pluginValue) {
 }
 const REFUSED_SHORT_PATH = /^(user|project) pipeline[.]short_path(?![a-z_])/;
 const SHORT_PATH_REFUSAL = 'must be on or off.';
-const SHORT_PATH_HINT = 'A feature you approve as low risk at the Brief Gate skips the persona, security, compliance and hands-on lanes, the ruleset research and the plan review; a fix triaged as low risk skips the security lane. Every Gate and every test stays, and the run goes back to the full route when it touches a risky file. Off: low-risk runs take the full route. A project setting can only turn it off.';
+const SHORT_PATH_HINT = 'A feature of size XS or S, or a fix, that triage rates low risk and you approve skips the security lane; the feature also skips the architect, the Senior Engineer, the persona and hands-on lanes and the plan review. Every Gate and every test stays, and the run goes back to the full route when it touches a risky file. Off: low-risk runs take the full route. A project setting can only turn it off.';
+const REFUSED_AUTO_TRIAGE = /^(user|project) pipeline[.]auto_triage(?![a-z_])/;
+const AUTO_TRIAGE_REFUSAL = 'must be on or off.';
+const AUTO_TRIAGE_HINT = 'Before a feature or fix starts, triage sizes it and asks you once to approve the route. A small low-risk feature you approve there takes the short path. Off: requests start their Playbook directly.';
+function autoTriageRow(tbody, pluginValue) {
+  switchRow(tbody, { label: 'Auto triage', path: ['pipeline', 'auto_triage'], pluginValue, options: ['on', 'off'],
+    hint: { id: 'auto-triage-hint', text: AUTO_TRIAGE_HINT }, id: `auto-triage-${lvl()}`, refusal: 'auto_triage' });
+}
 // Short path row: key caps per level. The project group offers only off; a stored project "on" stays visible, disabled.
 function shortPathRow(tbody, pluginValue) {
   const level = lvl();
@@ -1930,6 +1946,7 @@ function renderPipeline(panel) {
   switchRow(rack, { label: 'Dispatch', path: ['pipeline', 'dispatch'], pluginValue: defaults.dispatch, options: ['parallel', 'sequential'] });
   parallelCapRow(rack, defaults.parallel_cap);
   shortPathRow(rack, defaults.short_path);
+  autoTriageRow(rack, defaults.auto_triage ?? 'on');
   userOnlyRow(rack, USER_ONLY_ROWS.worktrees, 'worktrees', defaults.worktrees ?? 'off');
   switchRow(rack, { label: 'Plan review', path: ['pipeline', 'plan_review'], pluginValue: defaults.plan_review ?? 'off', options: ['off', 'on'],
     hint: { id: 'plan-review-hint', text: PLAN_REVIEW_HINT } });

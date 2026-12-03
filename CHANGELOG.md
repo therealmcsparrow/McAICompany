@@ -4,6 +4,10 @@ All notable changes to the aico plugin. Versions follow the plugin's own release
 
 ## [Unreleased]
 
+### Added
+- Low-risk feature route: triage sends an XS or S feature at risk low to `/aico:feature` (`route feature`). After your Approve the run skips security, architect and Senior Engineer; the builder writes the plan. A forced-high path still returns it to high. `tier-sets` v2.2, `run-state` v3.3.
+- Setting `pipeline.auto_triage` (`on` or `off`, default `on`): the Lead runs triage first for a feature or fix. New Auto triage row on the settings page; the Short path hint is reworded. `aico-settings` v4.2.
+
 ### Fixed
 - cap.M2: the Stop guard blocks a Lead stop while background Steps still run (drain block has its own rule and reason). Hook-event contract v1.6, context-guard v3.2.
 

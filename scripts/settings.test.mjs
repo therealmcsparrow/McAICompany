@@ -1965,7 +1965,7 @@ test('short_path defaults to on in get and in get pipeline.short_path', (t) => {
   assert.equal(resolveSettings(s.ctx).pipeline.short_path, 'on');
   assert.equal(s.cli('get', 'pipeline.short_path').out, 'on\n');
   assert.equal(JSON.parse(s.cli('get').out).pipeline.short_path, 'on');
-  assert.deepEqual(Object.keys(JSON.parse(s.cli('get').out).pipeline), ['fix_rounds', 'dispatch', 'parallel_cap', 'short_path', 'worktrees', 'context_cap', 'plan_review', 'lanes', 'context_handover', 'source']);
+  assert.deepEqual(Object.keys(JSON.parse(s.cli('get').out).pipeline), ['fix_rounds', 'dispatch', 'parallel_cap', 'short_path', 'auto_triage', 'worktrees', 'context_cap', 'plan_review', 'lanes', 'context_handover', 'source']);
 });
 
 test('short_path off from the user level resolves off', (t) => {

@@ -148,16 +148,16 @@ describe('hostile arguments first', () => {
 });
 
 describe('data file', () => {
-  test('the shipped file loads with rev 3; high equals the route, medium drops the high-only entries', () => {
+  test('the shipped file loads with rev 4; high equals the route, medium drops the high-only entries', () => {
     const r = loadTierSets(REPO);
     assert.equal(r.ok, true);
-    assert.equal(r.rev, 3);
+    assert.equal(r.rev, 4);
     assert.equal(r.reason, null);
     for (const pb of PLAYBOOKS) {
       assert.deepEqual(r.sets[pb].medium, ROUTE_V018[pb].filter((e) => e !== 'senior-engineer-compliance'));
       assert.deepEqual(r.sets[pb].high, [...ROUTE_V018[pb]]);
     }
-    assert.equal(r.sets.feature.low.length, 19);
+    assert.equal(r.sets.feature.low.length, 16);
     assert.deepEqual(r.sets.fix.low, ['qa-reproduce', 'owning-engineer', 'code-reviewer', 'qa-rerun', 'devops']);
     assert.equal(ROUTE_V018.feature.length, 25);
     assert.equal(ROUTE_V018.fix.length, 6);
@@ -226,7 +226,7 @@ describe('data file', () => {
     const r = f.run('sets');
     assert.equal(r.code, 0);
     assert.equal(r.lines.length, 7);
-    assert.equal(r.lines[0], 'tier-sets: rev 3');
+    assert.equal(r.lines[0], 'tier-sets: rev 4');
     assert.deepEqual(r.lines.slice(1).map((l) => l.split(':')[0]), ['feature low', 'feature medium', 'feature high', 'fix low', 'fix medium', 'fix high']);
     assert.equal(r.lines[2], `feature medium: ${ROUTE_V018.feature.filter((e) => e !== 'senior-engineer-compliance').join(', ')}`);
   });
@@ -354,9 +354,9 @@ describe('begin and preview', () => {
     assert.equal(fs.existsSync(f.record), false);
     const b = f.begin();
     assert.deepEqual(b.lines, p.lines);
-    assert.equal(b.lines[0], 'tier-path: feature tier low path short rev 3');
+    assert.equal(b.lines[0], 'tier-path: feature tier low path short rev 4');
     assert.equal(b.lines[1], 'path: short (low)');
-    assert.equal(b.lines[2], 'skipped by tier: persona-tester, senior-engineer-research, plan-review, security, senior-engineer-compliance, hands-on-tester');
+    assert.equal(b.lines[2], 'skipped by tier: architect, persona-tester, senior-engineer-research, senior-engineer-map, ruleset-sign-off, plan-review, security, senior-engineer-compliance, hands-on-tester');
     assert.ok(b.lines.at(-1).startsWith('set: product-manager'));
   });
   test('why order: refused, tier, setting, ceo, short', () => {
@@ -377,7 +377,7 @@ describe('begin and preview', () => {
   test('a full run whose start tier is above low prints no path line and no skip line', () => {
     const f = fixture();
     const b = f.run('begin', f.slug, '--playbook', 'fix', '--triage', 'medium', '--short', 'on', '--base', SHA);
-    assert.equal(b.lines[0], 'tier-path: fix tier medium path full rev 3');
+    assert.equal(b.lines[0], 'tier-path: fix tier medium path full rev 4');
     assert.equal(b.lines[1].startsWith('set:'), true);
     assert.equal(b.lines.length, 2);
   });
@@ -441,9 +441,9 @@ describe('sync', () => {
     f.begin();
     step(f, 'medium');
     const r = f.run('sync', f.slug);
-    assert.equal(r.lines[0], 'tier-path: feature tier medium path short rev 3');
+    assert.equal(r.lines[0], 'tier-path: feature tier medium path short rev 4');
     assert.equal(r.lines[1], 'path: short, raised to medium (step)');
-    assert.ok(r.lines.some((l) => l.startsWith('add before ship: persona-tester')));
+    assert.ok(r.lines.some((l) => l.startsWith('add before ship: architect, persona-tester')));
     assert.ok(!r.lines.some((l) => l.startsWith('skipped by tier')));
     assert.deepEqual(f.lines()[1], { v: 1, at: '2026-10-28T12:00:00Z', ev: 'raise', tier: 'medium', cause: 'step' });
     f.run('sync', f.slug);
@@ -485,7 +485,7 @@ describe('sync', () => {
     assert.ok(r.lines.includes('check: high: core skills/pipeline/SKILL.md'));
     assert.ok(r.lines.includes('check: high: pattern auth src/auth/login.ts'));
     assert.ok(!r.lines.some((l) => l.includes('lessons')));
-    assert.ok(r.lines.some((l) => l.startsWith('add before ship: persona-tester')));
+    assert.ok(r.lines.some((l) => l.startsWith('add before ship: architect, persona-tester')));
   });
   test('--plan clean: none forced high, no raise', () => {
     const f = fixture();
@@ -586,7 +586,7 @@ describe('sync', () => {
     const f = fixture();
     f.begin();
     const d = shipped();
-    d.rev = 4;
+    d.rev = 5;
     fs.writeFileSync(f.dataFile, JSON.stringify(d));
     const r = f.run('sync', f.slug);
     assert.equal(f.lines()[1].cause, 'sets');
@@ -811,14 +811,14 @@ describe('fix round: hostile and contract cases', () => {
     const f = fixture();
     const b = f.run('begin', f.slug, '--playbook', 'feature', '--triage', 'low', '--short', 'on', '--base', SHA);
     assert.equal(b.code, 0);
-    assert.equal(b.lines[0], 'tier-path: feature tier low path full rev 3');
+    assert.equal(b.lines[0], 'tier-path: feature tier low path full rev 4');
     assert.ok(b.lines.includes('path: full (ceo)'));
     assert.equal(f.lines()[0].why, 'ceo');
     assert.deepEqual(f.lines()[0].skip, []);
     const g = fixture();
-    assert.equal(g.begin().lines[0], 'tier-path: feature tier low path short rev 3');
+    assert.equal(g.begin().lines[0], 'tier-path: feature tier low path short rev 4');
     assert.equal(g.lines()[0].why, 'short');
-    assert.deepEqual(g.lines()[0].skip, ['persona-tester', 'senior-engineer-research', 'plan-review', 'security', 'senior-engineer-compliance', 'hands-on-tester']);
+    assert.deepEqual(g.lines()[0].skip, ['architect', 'persona-tester', 'senior-engineer-research', 'senior-engineer-map', 'ruleset-sign-off', 'plan-review', 'security', 'senior-engineer-compliance', 'hands-on-tester']);
   });
   test('preview without --ceo shows the short offer; --ceo full shows the full path', () => {
     const f = fixture();
@@ -967,7 +967,7 @@ describe('fix round: hostile and contract cases', () => {
       if (refuse) fs.writeFileSync(f.dataFile, '{');
       else {
         const d = shipped();
-        d.rev = 4;
+        d.rev = 5;
         d.playbooks.feature.low = d.playbooks.feature.low.filter((e) => e !== 'brand-artist');
         fs.writeFileSync(f.dataFile, JSON.stringify(d));
       }
