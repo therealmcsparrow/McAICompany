@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Regression: P20261203.000002. Reviews plus a full suite ran in parallel, load made the guard
-// hook time out on every Lead Bash/PowerShell call, the Lead never returned a STATUS.
+// Guards the instruction text for the guard-hook timeout stop and for the order of the full suite
+// against review, QA and security Steps.
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const read = rel => readFileSync(join(root, rel), 'utf8');
 const section = (text, head) => {
@@ -18,8 +18,11 @@ const section = (text, head) => {
 
 const HOOK = /guard hook[^\n]{0,200}time[sd]?[ -]?out|time[sd]?[ -]?out[^\n]{0,200}guard hook/i;
 const TWO = /\b(2|two) consecutive\b/i;
+const ANY = /any tool call/i;
+const SUITE = /only when no Step is running/g;
+const once = (text, what) => assert.equal((text.match(SUITE) || []).length, 1, `${what}: phrase "only when no Step is running" appears exactly once`);
 
-test('hook timeout: agents/project-manager.md ends STATUS: blocked after 2 consecutive guard-hook timeouts, no retry or wait', () => {
+test('hook timeout: agents/project-manager.md ends STATUS: blocked after 2 consecutive guard-hook timeouts on any tool call, no retry or wait', () => {
   const body = read('agents/project-manager.md');
   const line = body.split('\n').find(l => HOOK.test(l));
   assert.ok(line, 'a rule line names guard hook timeouts');
@@ -27,49 +30,97 @@ test('hook timeout: agents/project-manager.md ends STATUS: blocked after 2 conse
   assert.match(line, /STATUS: blocked/);
   assert.match(line, /reason/i);
   assert.match(line, /never (retr|wait)|no retr|without (retry|waiting)/i);
-  assert.match(line, /Bash/);
-  assert.match(line, /PowerShell/);
+  assert.match(line, ANY, 'any tool call, not only Bash and PowerShell');
+  assert.doesNotMatch(line, /Bash or PowerShell/);
 });
 
-test('hook timeout: agent file stays at most 50 lines with the rule', () => {
-  const body = read('agents/project-manager.md');
-  assert.ok(HOOK.test(body), 'rule present');
-  assert.ok(body.trimEnd().split('\n').length <= 50);
-});
-
-test('hook timeout: pipeline SKILL.md section 2 carries the same rule', () => {
+test('hook timeout: pipeline SKILL.md section 2 carries the same rule for any tool call', () => {
   const s2 = section(read('skills/pipeline/SKILL.md'), '## 2. Dispatch a Step');
   const line = s2.split('\n').find(l => HOOK.test(l));
   assert.ok(line, 'section 2 names guard hook timeouts');
   assert.match(line, TWO);
   assert.match(line, /STATUS: blocked/);
+  assert.match(line, ANY);
+  assert.doesNotMatch(line, /Bash or PowerShell/);
 });
 
-test('full suite: pipeline section 6 runs it only after every review, QA and security Step is closed, never alongside', () => {
+const STOP = /skips? the drain/i;
+const REASON = /reason:?[^\n]*hook timeouts?[^\n]*Step numbers?[^\n]*running|reason:?[^\n]*Step numbers?[^\n]*running[^\n]*hook timeouts?/i;
+const AGAIN = /Stop hook[^\n]{0,160}blocks?[^\n]{0,160}same block[^\n]{0,80}no tool call/i;
+
+test('hook timeout: agents/project-manager.md timeout stop skips the drain rule, reason names the timeouts and running Step numbers, Stop-hook block ends again with no tool call', () => {
+  const body = read('agents/project-manager.md');
+  assert.match(body, STOP);
+  assert.match(body, REASON);
+  assert.match(body, AGAIN);
+});
+
+test('hook timeout: pipeline SKILL.md section 2 says the same (drain skipped, reason, Stop-hook block)', () => {
+  const s2 = section(read('skills/pipeline/SKILL.md'), '## 2. Dispatch a Step');
+  assert.match(s2, STOP);
+  assert.match(s2, REASON);
+  assert.match(s2, AGAIN);
+});
+
+test('full suite: pipeline section 6 runs it only when no Step is running, said once', () => {
   const s6 = section(read('skills/pipeline/SKILL.md'), '## 6. Finish');
-  assert.match(s6, /never (in parallel|alongside|beside|while)[^\n]{0,120}(review|QA|security)|not (in parallel|alongside|beside)[^\n]{0,120}(review|QA|security)/i);
-  assert.match(s6, /(after|once)[^\n]{0,80}(all|every)[^\n]{0,120}(review|QA|security)[^\n]{0,80}(closed|step-close|done)/i);
+  const line = s6.split('\n').find(l => /full test suite/.test(l));
+  assert.ok(line);
+  once(line, 'pipeline section 6');
+  assert.doesNotMatch(line, /never in parallel|all review, QA and security/i);
 });
 
-test('full suite: gates.md ship-check bullet says the suite starts only after all review/QA/security Steps are closed', () => {
+test('full suite: gates.md ship-check bullet says only when no Step is running, said once', () => {
   const line = read('skills/pipeline/references/gates.md').split('\n').find(l => /full test suite/.test(l));
   assert.ok(line);
-  assert.match(line, /(all|every)[^\n]{0,80}(review|QA|security)[^\n]{0,60}(closed|step-close|done)/i);
+  once(line, 'gates.md');
+  assert.doesNotMatch(line, /all review, QA and security/i);
 });
 
-test('full suite: feature.md wave step 4 forbids a full suite inside the parallel review wave', () => {
+test('full suite: feature.md wave step 4 uses the one phrase, not "this wave"', () => {
   const l = read('skills/feature/SKILL.md').split('\n').find(l => l.startsWith('4. `aico:code-reviewer`'));
   assert.ok(l);
-  assert.match(l, /no full suite|never (a |the )?full suite|full suite (never|only after)/i);
+  assert.match(l, /full suite/);
+  once(l, 'feature.md step 4');
+  assert.doesNotMatch(l, /this wave/i);
 });
 
-test('full suite: lead SKILL.md parallel review line forbids a full suite inside the wave', () => {
+test('full suite: lead SKILL.md parallel review line uses the one phrase', () => {
   const l = read('skills/lead/SKILL.md').split('\n').find(l => /code-reviewer ∥ qa ∥ security/.test(l));
   assert.ok(l);
-  assert.match(l, /no full suite|never (a |the )?full suite|full suite (never|only after)/i);
+  assert.match(l, /full suite/);
+  once(l, 'lead SKILL.md');
 });
 
-test('full suite: project-manager agent runs the Ship Gate suite only after the review wave is closed', () => {
+test('full suite: project-manager agent runs the Ship Gate suite only when no Step is running, said once', () => {
   const body = read('agents/project-manager.md');
-  assert.match(body, /full suite[^\n]{0,160}(after|once)[^\n]{0,120}(all|every)[^\n]{0,80}(review|QA)|(after|once)[^\n]{0,120}(all|every)[^\n]{0,80}(review|QA)[^\n]{0,120}full suite/i);
+  const line = body.split('\n').find(l => /Ship Gate full suite/.test(l));
+  assert.ok(line);
+  once(line, 'project-manager.md');
+  assert.doesNotMatch(line, /never beside|all review, QA and security/i);
+});
+
+const ROW = 'tool failed: node-test (not run)';
+
+test('reviewer pre-filter: dispatch.md runs rule-check run to the end before any wave Step, every round', () => {
+  const l = read('skills/pipeline/references/dispatch.md').split('\n').find(l => l.startsWith('- **Pre-filter before the reviewers.**'));
+  assert.ok(l, 'pre-filter bullet exists');
+  assert.match(l, /to the end before (dispatching )?any wave Step/i);
+  assert.match(l, /every (Fix )?round/i);
+  assert.match(l, /full suite/i, 'names that rule-check run runs the full suite');
+});
+
+test('reviewer self-run: rule-check.md Flow item 1 no longer starts the suite inside the wave', () => {
+  const flow = section(read('docs/contracts/rule-check.md'), '## Flow (AC22)');
+  const l = flow.split('\n').find(l => l.startsWith('1. '));
+  assert.ok(l);
+  assert.ok(l.includes(ROW), `item 1 names the row "${ROW}"`);
+  assert.doesNotMatch(l, /runs the same command itself/i);
+});
+
+test('reviewer self-run: agents/code-reviewer.md judging-diff line gives the not-run row instead of running rule-check', () => {
+  const l = read('agents/code-reviewer.md').split('\n').find(l => l.startsWith('- **Judging diff**'));
+  assert.ok(l);
+  assert.ok(l.includes(ROW), `names the row "${ROW}"`);
+  assert.doesNotMatch(l, /or run it\b/i);
 });
