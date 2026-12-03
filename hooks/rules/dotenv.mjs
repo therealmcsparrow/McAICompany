@@ -273,7 +273,7 @@ function deniesAlternatives(text, budget, fromExpansion, leadingWild) {
     || (alt.includes('[') && namesDotenv(baseName(alt.replace(/\\/g, '/')), fromExpansion, leadingWild)));
 }
 
-// A Grep or Glob pattern opening with `!` excludes paths: it names no file to read, so only a
+// A Grep glob part opening with `!` excludes paths: it names no file to read, so only a
 // literal dotenv name in it still denies.
 function deniesExclusion(text, budget) {
   if (typeof text !== 'string' || text === '') return false;
@@ -281,6 +281,26 @@ function deniesExclusion(text, budget) {
   const alternatives = expandBraces(text.replace(/\\/g, '/'), budget);
   if (alternatives === null) return true;
   return alternatives.some((alt) => literalDotenv(alt));
+}
+
+// Splits a Grep glob on whitespace and commas outside braces, as ripgrep does.
+function grepGlobParts(raw) {
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (const c of raw) {
+    if (c === '{') depth += 1;
+    else if (c === '}' && depth > 0) depth -= 1;
+    if (depth === 0 && (c === ',' || /\s/.test(c))) { if (cur !== '') parts.push(cur); cur = ''; } else cur += c;
+  }
+  if (cur !== '') parts.push(cur);
+  return parts;
+}
+
+// Every part of a Grep glob is judged alone: a `!` part is an exclusion, the rest are paths.
+function deniesGrepGlob(raw, budget) {
+  if (raw.length > MAX_PATH_CHARS) return true;
+  return grepGlobParts(raw).some((part) => (part.startsWith('!') ? deniesExclusion(part.slice(1), budget) : deniesPath(part, budget)));
 }
 
 function deniesPath(raw, budget) {
@@ -397,11 +417,12 @@ function decide(event) {
   const budget = { left: BRACE_WORK_CHARS };
   const leadingWild = !(tool.name === 'Bash' && typeof tool.command === 'string' && !POWERSHELL_HOST.test(tool.command));
   if (Array.isArray(tool.paths)) {
-    const globTool = tool.name === 'Grep' || tool.name === 'Glob';
     for (const entry of tool.paths) {
       if (!entry || typeof entry !== 'object') continue;
-      if (globTool && typeof entry.raw === 'string' && entry.raw.startsWith('!')) {
-        if (deniesExclusion(entry.raw.slice(1), budget)) return true;
+      if (tool.name === 'Grep' && typeof entry.raw === 'string' && grepGlobParts(entry.raw).some((p) => p.startsWith('!'))) {
+        if (deniesGrepGlob(entry.raw, budget)) return true;
+        // A path field spelled `!x` keeps the real-path check once it resolves to a real file.
+        if (entry.exists && (deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget))) return true;
         continue;
       }
       if (deniesPath(entry.raw, budget) || deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget)) return true;
