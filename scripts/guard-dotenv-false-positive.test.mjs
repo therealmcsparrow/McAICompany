@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -69,17 +70,49 @@ test('reads under the Claude home pass', () => {
   allows(bash('ls ~/.claude/projects'), 'projects dir');
 });
 
-test('fixtures for this change are present and shaped', () => {
+test('fixtures for this change are present, shaped and judged', () => {
   const want = {
-    'pass-grep-brace-md.json': 'Grep',
-    'pass-grep-negated-brace.json': 'Grep',
-    'pass-bash-claude-home.json': 'Bash',
-    'block-glob-env-star.json': 'Glob',
+    'pass-grep-brace-md.json': ['Grep', 'allow'],
+    'pass-grep-negated-brace.json': ['Grep', 'allow'],
+    'pass-bash-claude-home.json': ['Bash', 'allow'],
+    'block-glob-env-star.json': ['Glob', 'deny'],
+    'block-grep-bang-then-env.json': ['Grep', 'deny'],
+    'block-glob-bang-all.json': ['Grep', 'deny'],
   };
-  for (const [name, tool] of Object.entries(want)) {
+  for (const [name, [tool, verdict]] of Object.entries(want)) {
     const j = JSON.parse(fs.readFileSync(path.join(fixDir, name), 'utf8'));
     assert.equal(j.hook_event_name, 'PreToolUse', name);
     assert.equal(j.tool_name, tool, name);
     assert.equal(typeof j.tool_input, 'object', name);
+    const ti = j.tool_input;
+    const e = tool === 'Bash' ? bash(ti.command) : tool === 'Grep' ? grep(ti.glob) : glob(ti.pattern);
+    assert.equal(judge(e).v, verdict, `${name} verdict`);
   }
+});
+
+test('Grep glob with a leading ! followed by a dotenv spelling denies', () => {
+  denies(grep('!x **/.env*'), '!x space **/.env*');
+  denies(grep('!x,**/.env*'), '!x comma **/.env*');
+  denies(grep('!x **/.e*'), '!x space **/.e*');
+});
+
+test('Glob pattern !x/** keeps the base commit verdict (deny)', () => {
+  denies(glob('!x/**'), 'Glob !x/**');
+});
+
+test('Grep path field !x that is a symlink to a dotenv file keeps the real-path check', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dotenv-link-'));
+  try {
+    const target = path.join(dir, '.env');
+    fs.writeFileSync(target, 'K=v\n');
+    const link = path.join(dir, '!x');
+    try { fs.symlinkSync(target, link); } catch { t.skip('symlinks unsupported'); return; }
+    const e = ev('Grep', { paths: [{ raw: '!x', expanded: null, real: fs.realpathSync(link), exists: true, dir: false }] });
+    denies(e, 'symlink named !x resolving to a dotenv file');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('AC10: negated brace exclusion and md brace glob still pass', () => {
+  allows(grep('!{.company,node_modules,tests}/**'), 'negated exclusion alone');
+  allows(grep('**/{main-loop,lead-resume}.md'), 'md names');
 });
