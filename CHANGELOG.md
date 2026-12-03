@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.2.1 — 2026-12-03
+- The status line shows "aico vX.Y.Z" again. A tiny mod reads plugin.json once at session start. It has no tool-call hooks.
+
 ## 1.2.0 — 2026-12-03
 - Long runs without CEO action. Role reports are at most 15 lines. M/L plans live on disk with boxes ticked as tasks finish, so a run resumes on its own after auto-compaction or a restart. L work runs in milestones: each ends in a commit and its own review, with one Ship Gate at the end. Test runs print only the summary and the failures.
 
