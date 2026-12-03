@@ -1,4 +1,6 @@
-# Contract: rule-check v2.1
+# Contract: rule-check v2.2
+
+v2.2 (Hook timeout stall fix; additive, `docs/adr/0007-contract-minor-versions.md`): Flow item 1: a reviewer without the Lead's rows no longer runs `run` itself; it reports the row `tool failed: node-test (not run)`. The Lead runs `run` to the end before any wave Step.
 
 v2.1 (Structured Handoff Fields, task 3; additive, `docs/adr/0007-contract-minor-versions.md`): in `slices`, a row of `## Rules per task` may use the standalone token `base` (matched as `(^|[\s,;|])base(?=$|[\s,;|])`, so `database` is not it). It stands for every ID on the one `- base: <IDs>` line of the Handoff's `## Base rules` section. `slices` expands `base` before the security check, so the check and every slice file see the expanded row. A row that uses `base` when there is no `## Base rules` section is a gap: `<task>: base used without ## Base rules`, exit 1. Rows without `base` and every v2.0 citation behave as before.
 v2.0 (roadmap "Drop Fill Security"; major, `docs/adr/0007-contract-minor-versions.md`): the `fill-security` command is removed; it now prints the usage text, exit 2. Reason: it copied every loaded pack's `-SEC` Must rows into the Ruleset (78 rows in one run, 73 unwanted, longest 7909 characters), while `slices` already takes every security Must straight from the committed packs and never read those rows. An old `## Security rows (filled by rule-check)` section in a Ruleset is ignored by every command and may be deleted. No other command changes.
@@ -97,7 +99,7 @@ An attribute (`-diff`, `binary`) or a driver with `diff.<x>.binary=true` in `.gi
 Only full absence is quiet; a half-present ruleset fails closed. The binary rows above print first in every case. With `no ruleset`, `--write` writes nothing and builders get no `Rule slice:` line.
 
 ## Flow (AC22)
-1. Tool checks run first: the Lead runs `run --base <Base commit> --run <slug>` with the pre-filter and passes the rows (and `list`) to the reviewer. A reviewer without those rows runs the same command itself. The caller gives that command the longest wait its shell tool allows (Claude Code Bash: 600000 ms), because `node-test` alone may take up to 480 s (v1.4).
+1. Tool checks run first: the Lead runs `run --base <Base commit> --run <slug>` with the pre-filter and passes the rows (and `list`) to the reviewer. A reviewer without those rows reports `tool failed: node-test (not run)` and does not start the suite. The caller gives that command the longest wait its shell tool allows (Claude Code Bash: 600000 ms), because `node-test` alone may take up to 480 s (v1.4).
 2. A `T-` row blocks only after the reviewer confirms it: confirmed → a Blocking row with the same `T-` ID (`handoff` v1.1); rejected → a Nit row `T-<n> | <file>[:<line>] | not confirmed | <why> | none` (the `handoff` v1.1 part 2 Nit form, same `T-` ID).
 3. A tool that cannot run, crashes or times out is a `T-` row `tool failed: <check-id>`, never silence. `check.mjs` exiting 1 on `ERROR` lines is not a crash.
 4. `drift` runs in `npm test` (`scripts/rule-check.test.mjs`): on fixtures always, and on the real `<root>` when `.company/standards.md` exists (the test is skipped with `no ruleset` otherwise, as in CI). The Lead also runs `drift` after each ruleset sign-off and before the Ship Gate, where the real files exist.
