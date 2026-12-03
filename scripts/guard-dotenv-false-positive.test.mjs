@@ -110,7 +110,9 @@ test('Grep brace piece with a depth-0 comma is split and each part judged', () =
   const long = '!{' + 'a'.repeat(3985) + '},**/.e?v';
   for (const g of ['!{a},**/.env*', '!{a},**/.e?v', '!{a},**/.en[v]', '!a[}]{b},**/.env*',
     '!a[[{]]{b},**/.env*', '!a\\{x\\},**/.env*', '!{a}x,{b},**/.env*', long,
-    '{a},.env', '{a,b},.env', '{.git},*', '!{a},*', '!{a},.*']) {
+    '{a},.env', '{a,b},.env', '{.git},*', '!{a},*', '!{a},.*',
+    // tell the two escape rules apart: each is the only rule that splits one of these
+    '!{a}\\\\,**/.env*', '!{a}\\.,**/.env*']) {
     denies(grep(g), g.slice(0, 40));
   }
 });
