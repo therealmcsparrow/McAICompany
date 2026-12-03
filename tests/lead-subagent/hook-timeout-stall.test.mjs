@@ -158,3 +158,28 @@ test('reviewer self-run: agents/code-reviewer.md judging-diff line gives the not
   assert.ok(l.includes(ROW), `names the row "${ROW}"`);
   assert.doesNotMatch(l, /or run it\b/i);
 });
+
+// R-11 / R-12 (Round 3)
+for (const [file, pick] of SELF) {
+  test(`reviewer self-run: ${file} judging-diff line reports "${ROW}" (R-12)`, () => {
+    const l = read(file).split('\n').find(pick);
+    assert.ok(l, 'judging-diff line exists');
+    assert.ok(l.includes(ROW), `names the row "${ROW}"`);
+  });
+}
+
+test('reviewer self-run: code-reviewer.md --no-tests form names the Fix base in a Fix round (R-11)', () => {
+  const l = read('agents/code-reviewer.md').split('\n').find(l => l.startsWith('- **Judging diff**'));
+  assert.ok(l);
+  assert.ok(l.includes('run --no-tests --base <Base commit> (<Fix base> in a Fix round)'), '--no-tests form carries the Fix-round base');
+});
+
+test('reviewer self-run: Fix-round judging diff never names a plain rule-check run (R-11)', () => {
+  const cr = read('agents/code-reviewer.md').split('\n').find(l => l.startsWith('- **Fix base:**'));
+  const dp = read('docs/contracts/dispatch-prompt.md').split('\n').find(l => l.startsWith('- `Fix base:`'));
+  for (const [name, l] of [['code-reviewer.md', cr], ['dispatch-prompt.md', dp]]) {
+    assert.ok(l, `${name} Fix base line exists`);
+    assert.doesNotMatch(l, /`rule-check run --base <Fix base>/, `${name}: no plain "rule-check run --base <Fix base>"`);
+    assert.match(l, /--no-tests/, `${name}: Fix-round diff uses the --no-tests form`);
+  }
+});

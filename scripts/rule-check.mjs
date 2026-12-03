@@ -54,7 +54,7 @@ const GIT_TIMEOUT_MS = 60000;
 const JUDGING = { id: 'judging-diff', text: 'binary is decided by content, never by attributes' };
 const USAGE = [
   'usage: rule-check.mjs <command> [--root <dir>]',
-  '  run --base <full id> --run <name> [--handoff <file>]',
+  '  run --base <full id> --run <name> [--handoff <file>] [--no-tests]',
   '  text --base <full id> --run <name>',
   '  list',
   '  slices <senior-engineer handoff> [--write]',
