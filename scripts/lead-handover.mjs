@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// contract: docs/contracts/lead-handoff.md v3.1
+// contract: docs/contracts/lead-handoff.md v3.2
 // uses: docs/contracts/run-state.md v3.0 docs/contracts/idea-flow.md v2.0 docs/contracts/tier-sets.md v1.2
 // Lead hand-over: a PreCompact hook that writes a Lead Handoff at a clean point, a Stop hook that keeps main's context
 // reading, a SubagentStop hook that keeps each Lead agent's peak, a SessionStart hook that resets the current reading for a
@@ -138,6 +138,10 @@ function checkEvent(o, index, events) {
   if (!keys.startsWith('v,n,at,ev')) return false;
   if (o.ev === 'begin') return tail === 'playbook' && typeof o.playbook === 'string' && PLAYBOOK.test(o.playbook);
   if (o.ev === 'base') return tail === 'base' && validBase(o.base) && !events.some((e) => e.ev === 'base');
+  if (o.ev === 'reviewed') {
+    return tail === 'round,head' && Number.isInteger(o.round) && o.round >= 0 && o.round <= 99 && validBase(o.head)
+      && !events.some((e) => e.ev === 'reviewed' && e.round === o.round);
+  }
   if (o.ev === 'handover') {
     const m = typeof o.file === 'string' ? HANDOFF_RE.exec(o.file) : null;
     const num = (x) => x === null || (Number.isInteger(x) && x >= 0 && x <= MAX_TOKENS);
@@ -785,6 +789,12 @@ function recordedLines(root, slug, st) {
   ];
 }
 
+// One `reviewed <round> <id>` line per reviewed event in ascending round, or `reviewed none`; from the record only.
+function reviewedLines(events) {
+  const rows = events.filter((e) => e.ev === 'reviewed').sort((a, b) => a.round - b.round);
+  return rows.length === 0 ? ['reviewed none'] : rows.map((e) => `reviewed ${e.round} ${e.head}`);
+}
+
 function readingLines(dir, cap) {
   const overCap = (n) => (n > cap ? ' over cap' : '');
   const r = readReading(dir);
@@ -832,7 +842,7 @@ function exec(argv, root, env) {
       const hs = events.filter((e) => e.ev === 'handover');
       const rs = events.filter((e) => e.ev === 'resume');
       return [`handovers ${hs.length}`, `resumes hook ${rs.filter((e) => e.via === 'hook').length} ceo ${rs.filter((e) => e.via === 'ceo').length}`,
-        `last ${hs.length ? hs[hs.length - 1].file : 'none'}`, ...stateLines(st), ...relayFormLine(dir), ...recordedLines(root, slug, st), ...readingLines(dir, runCap(root, slug).cap)].join('\n') + '\n';
+        `last ${hs.length ? hs[hs.length - 1].file : 'none'}`, ...stateLines(st), ...relayFormLine(dir), ...recordedLines(root, slug, st), ...readingLines(dir, runCap(root, slug).cap), ...reviewedLines(events)].join('\n') + '\n';
     }
     case 'ctx': {
       if (rest.length !== 1 || rest[0] !== '--json') refuse('usage');
@@ -863,6 +873,23 @@ function exec(argv, root, env) {
       const events = loadRecord(dir);
       if (events.some((e) => e.ev === 'base')) refuse('base set');
       appendEvent(dir, events, { ev: 'base', base: rest[0] }, now);
+      return 'recorded\n';
+    }
+    case 'reviewed': {
+      if (rest.length !== 2) refuse('usage');
+      checkSlug(slug, root);
+      if (!/^(?:0|[1-9][0-9]?)$/.test(rest[0])) refuse('bad round');
+      if (!validBase(rest[1])) refuse('bad base');
+      const round = Number(rest[0]);
+      const dir = runExists(root, slug);
+      if (!dir) refuse('no run');
+      const events = loadRecord(dir);
+      const have = events.find((e) => e.ev === 'reviewed' && e.round === round);
+      if (have) {
+        if (have.head !== rest[1]) refuse('reviewed set');
+        return 'recorded\n';
+      }
+      appendEvent(dir, events, { ev: 'reviewed', round, head: rest[1] }, now);
       return 'recorded\n';
     }
     default:

@@ -33,7 +33,7 @@ Vocabulary: see `GLOSSARY.md`. Decisions: `docs/adr/`.
 | UI/UX Designer | ui-ux-designer | Yuki | sonnet | medium | full |
 | Writer | writer | Wen | sonnet | low | full |
 | Marketer | marketer | Maya | sonnet | low | full |
-| Code Reviewer | code-reviewer | Rui | opus | high | read-only + Write |
+| Code Reviewer | code-reviewer | Rui | opus | medium (high on a high-risk run) | read-only + Write |
 | Fresh Reviewer | fresh-reviewer | Fenna | opus | high | read-only + Write |
 | QA Tester | qa | Quinn | sonnet | medium | read + Bash + Write (tests & handoff only) |
 | Security Engineer | security | Sam | opus | high | read-only + Bash + Write |

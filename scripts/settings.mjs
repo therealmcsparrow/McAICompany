@@ -227,12 +227,30 @@ export function loadModelFloor(pluginRoot = DEFAULT_PLUGIN_ROOT) {
   return { release: data.release, floor: { ...floor }, protected: protectedRoles, downgraded, warnings: [] };
 }
 
+// The lowest effort a Role runs at. An unreadable floor file raises it to high.
+export const EFFORT_FLOOR = Object.freeze({ 'code-reviewer': 'medium' });
+const FLOOR_FAILED_EFFORT = 'high';
+const effortRank = (e) => (typeof e === 'string' ? EFFORTS.indexOf(e) : -1);
+
+function applyEffortFloor(role, entry, table, warnings) {
+  if (!Object.hasOwn(EFFORT_FLOOR, role)) return;
+  const want = table.release === null ? FLOOR_FAILED_EFFORT : EFFORT_FLOOR[role];
+  if (effortRank(entry.effort) >= effortRank(want)) return;
+  if (table.release !== null) {
+    const shown = EFFORTS.includes(entry.effort) ? entry.effort : '(other)';
+    warnings.push(`roles.${role}.effort: ${shown} is below the effort floor ${want}, not applied`);
+  }
+  entry.effort = want;
+  entry.source.effort = 'floor';
+}
+
 // Protected Roles never run below their floor: a lower stored model is not applied (aico-settings v1.6).
 function applyFloor(roles, table, warnings) {
   const guarded = new Set(table.protected);
   for (const [role, entry] of Object.entries(roles)) {
     entry.floor = table.floor[role];
     entry.protected = guarded.has(role);
+    applyEffortFloor(role, entry, table, warnings);
     if (!entry.protected || entry.model === 'inherit' || rankOf(entry.model) >= rankOf(entry.floor)) continue;
     if (table.release !== null) {
       const shown = LOCK_ECHO.includes(entry.model) ? entry.model : '(other)';

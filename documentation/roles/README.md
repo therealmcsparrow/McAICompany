@@ -15,7 +15,7 @@ Each Role has a person name for display, for example Ava for the architect and W
 ## Technical details
 The company has **36 Role agents**, each a specialist with a fresh context and a narrow job. The Lead (the project-manager row in the Product table) dispatches only the Roles a job needs; it is not counted among the 36. Reporting lines (who signs off) are in the [hierarchy diagram](../../README.md#company-hierarchy); the Lead dispatches every Role regardless.
 
-Each Role runs on a model and an effort level matched to its work. The model is how capable the Role is: **Opus** for the Roles that reason hardest (architecture, review, security, product strategy), **Sonnet** for most building, testing and writing, **Haiku** for mechanical content work. The effort is how much thinking it does before it answers: **high** for the architect, code-reviewer, security and pentester; **low** for writing, art, lookup and support Roles; **medium** for the rest.
+Each Role runs on a model and an effort level matched to its work. The model is how capable the Role is: **Opus** for the Roles that reason hardest (architecture, review, security, product strategy), **Sonnet** for most building, testing and writing, **Haiku** for mechanical content work. The effort is how much thinking it does before it answers: **high** for the architect, security and pentester (the code-reviewer runs medium, and high on a high-risk run); **low** for writing, art, lookup and support Roles; **medium** for the rest.
 
 Every Role has a person name for display (change them in `/aico:settings`). You can also ask for a Role by name; the Lead routes it. The default names are the ones in the Name column of the tables below, for example Ava for the architect, Wen for the writer and Edith for the editor. Names are unique across Roles, ignoring case. Each Role also has a [personality](../concepts/personalities.md) that colours how it talks in cooler chats and brainstorms, and nowhere else.
 
@@ -70,7 +70,7 @@ The first three researchers run in parallel inside [`/aico:research`](../command
 ### Quality & Security
 | Role | Model | Effort | Name | What it's for |
 |---|---|---|---|---|
-| **code-reviewer** | opus | high | Rui | Reviews the branch diff for spec match, correctness, standards and Core/Module/Contract rules. Never edits code. [Page](code-reviewer.md) |
+| **code-reviewer** | opus | medium | Rui | Reviews the branch diff for spec match, correctness, standards and Core/Module/Contract rules. Never edits code. [Page](code-reviewer.md) |
 | **fresh-reviewer** | opus | high | Fenna | Reads a plan before the builders start, only when `pipeline.plan_review` is on (default off; feature and fix have no Plan Gate). It no longer reviews code. It reads as a newcomer: it never reads the brief or the builders' notes, writes the plan in its own words first, then lists what the text does not make clear. Protected: never runs below opus. Never edits code. See [The fresh reviewer](../concepts/review.md). [Page](fresh-reviewer.md) |
 | **qa** | sonnet | medium | Quinn | Reproduces bugs, turns acceptance criteria into tests, writes contract tests per Module, runs the suite. Edits test files only. [Page](qa.md) |
 | **security** | opus | high | Sam | Audits code, dependencies and configuration for vulnerabilities, auth flaws, secrets and data exposure. Never edits code. [Page](security.md) |

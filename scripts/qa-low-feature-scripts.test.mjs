@@ -606,11 +606,11 @@ function pageState() {
     personalities: { rule: { text_re: '^.*$', flags: '', max: 80, levels: ['low', 'medium', 'high'], phrases: {} }, roles: {}, ignored: [] }
   };
 }
-// The two exact hint texts from the Contract file (aico-settings Page (v4.1)).
+// The two exact hint texts from the Contract file (aico-settings Page (v4.2)).
 function contractHints() {
   const text = fs.readFileSync(CONTRACT_FILE, 'utf8');
-  const line = text.split('\n').find((l) => l.startsWith('Page (v4.1):'));
-  assert.ok(line, 'Contract has a Page (v4.1) paragraph');
+  const line = text.split('\n').find((l) => l.startsWith('Page (v4.2):'));
+  assert.ok(line, 'Contract has a Page (v4.2) paragraph');
   const auto = /`auto-triage-hint`[^"]*?, exactly: "([^"]+)"/.exec(line);
   const short = /`short-path-hint`\) is, exactly: "([^"]+)"/.exec(line);
   assert.ok(auto && short, 'both hint texts are quoted in the Contract');
