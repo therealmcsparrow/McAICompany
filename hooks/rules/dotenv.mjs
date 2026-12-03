@@ -262,10 +262,25 @@ function commandTokens(command) {
 
 // True when any brace alternative of the spelling names a denied file; unbounded expansion denies.
 function deniesSpelling(text, budget, fromExpansion = false, leadingWild = true) {
+  if (text.includes('\\') && text.includes('{') && deniesAlternatives(text.replace(/\\/g, '/'), budget, fromExpansion, leadingWild)) return true;
+  return deniesAlternatives(text, budget, fromExpansion, leadingWild);
+}
+
+function deniesAlternatives(text, budget, fromExpansion, leadingWild) {
   const alternatives = expandBraces(text, budget);
   if (alternatives === null) return true;
   return alternatives.some((alt) => namesDotenv(baseName(normalizePath(alt)), fromExpansion, leadingWild)
     || (alt.includes('[') && namesDotenv(baseName(alt.replace(/\\/g, '/')), fromExpansion, leadingWild)));
+}
+
+// A Grep or Glob pattern opening with `!` excludes paths: it names no file to read, so only a
+// literal dotenv name in it still denies.
+function deniesExclusion(text, budget) {
+  if (typeof text !== 'string' || text === '') return false;
+  if (text.length > MAX_PATH_CHARS) return true;
+  const alternatives = expandBraces(text.replace(/\\/g, '/'), budget);
+  if (alternatives === null) return true;
+  return alternatives.some((alt) => literalDotenv(alt));
 }
 
 function deniesPath(raw, budget) {
@@ -382,8 +397,13 @@ function decide(event) {
   const budget = { left: BRACE_WORK_CHARS };
   const leadingWild = !(tool.name === 'Bash' && typeof tool.command === 'string' && !POWERSHELL_HOST.test(tool.command));
   if (Array.isArray(tool.paths)) {
+    const globTool = tool.name === 'Grep' || tool.name === 'Glob';
     for (const entry of tool.paths) {
       if (!entry || typeof entry !== 'object') continue;
+      if (globTool && typeof entry.raw === 'string' && entry.raw.startsWith('!')) {
+        if (deniesExclusion(entry.raw.slice(1), budget)) return true;
+        continue;
+      }
       if (deniesPath(entry.raw, budget) || deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget)) return true;
     }
   }
