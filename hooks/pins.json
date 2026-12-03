@@ -14,7 +14,7 @@
     "hooks/lib/snapshot.mjs": "ff5dcb5632ed8e52ca32d80ea6c42647fdd7fe9acda7736bbe30d55bee684980",
     "hooks/lib/worktree-main.mjs": "8c5e51d81a3903fe7b67b5f1f5dbdb6904bfb8f27fce315c4dfbc49fe0172ab6",
     "hooks/rules/cap.mjs": "1e13d29f8395fd82a5e987d28c2371dd9e23073ec36cc512bab68e47fa419957",
-    "hooks/rules/dotenv.mjs": "299815d7ca3dbeeb99e09ca606a3153ef747392f5c467069ec41451296ce07cf",
+    "hooks/rules/dotenv.mjs": "875476534f06e1fd53ba0aa9a37500441d7ecb4ecb3882e523a8e19418b25823",
     "hooks/rules/self-protect.mjs": "f4a00e0cb96e1d23d6992b5b8c4baeeba54bfc3ee42f203cec4df241ce334069",
     "hooks/manifests/cache-tax.json": "c596ed897b7d66be69c803474ba12e41dd339bd1017f120a01ae37d38d504852",
     "hooks/manifests/cap.json": "542425d80814071d7ba7804c8484d808572e895fe464056a2d13b53483d279a9",
