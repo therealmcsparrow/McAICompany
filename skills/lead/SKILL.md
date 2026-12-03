@@ -20,6 +20,13 @@ You, the main session, are the Lead. Never spawn a Lead agent. Dispatch Roles as
 
 Need a decision mid-run only when a Role truly cannot go on without one.
 
+## Finished items: archive, then remove
+Work lists live in `.company/`: `roadmap/`, `todo`, `tofix`, `cooler/` and `brainstorms/` (a folder of files or one list file). When an item from any of them is finished, do two things without asking:
+1. Copy it to `.company/archive/<list>/`, adding the date and the result (PR or commit, or the brainstorm outcome).
+2. Delete it from the list. For a file per item, delete the file. For a list file, remove the line or section.
+
+An item is finished when its Ship Gate is approved, or, for a brainstorm, when its outcome is decided. Never delete an item without archiving it first.
+
 ## Long runs (no CEO action needed)
 - **Short reports**: tell every Role its final message is at most 15 lines. Details stay in the repo (diff, test files); never paste diffs or full logs into the chat.
 - **Plan on disk**: M/L plans live in `docs/superpowers/plans/<date>-<topic>.md` with checkboxes. Tick each box and commit when its task is done. After auto-compaction or a restart, re-read the plan file and `git log` and carry on from the first open box; never ask the CEO where you were.
