@@ -7,6 +7,7 @@ The short boot path of a Lead session that starts or resumes a run after a hand-
 2. Read the newest Step Handoff's frontmatter and `## Next` (a slice, not the file). The next Step: the `route next` JSON from `step-close` when the run has `route.jsonl`; else the Handoff's `next-step:`; else the first `## Next` bullet.
 3. Act on the state lines:
    - `form: <id> open` or `gate <g> open`: run `run-state ask '<slug>' '<g>'` for a Gate, then `lead-relay read '<slug>' <id> --json`. `answer: none` → `lead-relay again '<slug>' <id>` and end with that `STATUS: needs-ceo` block; an answer → act on it (a Gate `run-state gate` passes only on that answer).
+   - A Lead resumed with `(answer)` whose own run's form is kind `ask` with a `request` (the join form): act per `join-project.md` "What each pick does", with the `request` from that `read --json`. Never take a `request` from another run's form.
    - `pending idea-<f>`: run `idea-flow options '<slug>'`, open it with `lead-relay open` and end with its block.
    - `pending step-<s>`: continue that inline step from its file.
    - `form: none`: dispatch the next Step (order in item 2).

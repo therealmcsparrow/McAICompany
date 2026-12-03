@@ -1,4 +1,6 @@
-# Contract: lead-handoff v3.2
+# Contract: lead-handoff v3.3
+
+v3.3 (task P20261203.000002-T2; minor, no new line or command): the idea-flow fallback of `findRun` skips a run whose `run-state` view is `ended` (shipped or stopped), so a finished run with a fresh open idea flow is not the active run. A run-state read error keeps the run a candidate (callers fail closed). Every existing line, key, event, command and refusal is unchanged.
 
 v3.2 (task P20261202.000002/01-feature, AC1; minor, additive): a new record event `reviewed` and CLI command `reviewed <slug> <round> <id>` keep, per Fix round, the run-branch head a code-reviewer review judged up to; the next round's `Fix base:` (`dispatch-prompt` v6.1) is the newest earlier one that the same Lead session recorded itself (the CLI does not know its caller, so a line from another session or a Role is never a Fix base; a resumed Lead sends none until its own `reviewed` call). `read` prints one more line last. Since `context-guard` v3.3 the record file is a protected run record. Every existing line, key, event, command and refusal is unchanged. `scripts/lead-handover.mjs` is a hook dependency pin: `node scripts/hook-pins.mjs write` after the change.
 

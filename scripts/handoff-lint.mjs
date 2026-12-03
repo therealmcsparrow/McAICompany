@@ -994,8 +994,7 @@ function folderContext(file) {
 // Product Contract limits: files must be real files inside the product root (repo text, so a symlink is never followed).
 const MAX_CONTRACT_FILES = 500;
 const MAX_CONTRACT_ENTRIES = 5000; // hard ceiling on directory entries listed, before the 500 cap
-const MAX_CONTRACT_BYTES = 64 * 1024; // size above which a file is refused
-const CONTRACT_HEADER_BYTES = 300; // only the header line is read
+const CONTRACT_HEADER_BYTES = 300; // only the header line is read, whatever the file size
 const CONTRACT_HEADER = /^# Contract: ([a-z][a-z0-9]*(?:-[a-z0-9]+)*) v(\d+(?:\.\d+)?)[ \t]*$/;
 
 // Reads at most maxEntries entries from an open Dir-like object (readSync, closeSync), counting every entry
@@ -1023,7 +1022,7 @@ function contractIndex(file) {
       if (lstatSync(dir).isDirectory() && realpathSync.native(dir) === join(ctx.realRoot, 'docs', 'contracts')) {
         const names = listContractNames(opendirSync(dir), MAX_CONTRACT_ENTRIES, MAX_CONTRACT_FILES);
         for (const n of names) {
-          const got = readInside(ctx.realRoot, ['docs', 'contracts', n], MAX_CONTRACT_BYTES, CONTRACT_HEADER_BYTES);
+          const got = readInside(ctx.realRoot, ['docs', 'contracts', n], Infinity, CONTRACT_HEADER_BYTES);
           if (got.status !== 'ok') continue;
           const m = CONTRACT_HEADER.exec(got.text.split(/\r?\n/, 1)[0]);
           const v = m ? parseVersion(m[2]) : null;

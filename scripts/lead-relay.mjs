@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// contract: docs/contracts/lead-relay.md v1.2
+// contract: docs/contracts/lead-relay.md v1.3
 // uses: docs/contracts/lead-handoff.md v3.0 docs/contracts/run-state.md v3.1
 // Lead relay: CLI words `open`, `again`, `read` for the Lead, plus the hook adapters `answer` (PostToolUse, records the CEO's pick
 // from tool_response.answers) and `preset` (PreToolUse, denies a pre-filled form). Every stdin field, argument and record line is
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { main as handover, workDir, openRegular, readSmall, lstatOrNull, iso } from './lead-handover.mjs';
 import { runSlugs, show, MAX_FORMS, RESULTS } from './run-state.mjs';
-import { isRunSlug, exactWorkPath } from '../mods/lib/work-folder.mjs';
+import { isRunSlug, exactWorkPath, workParts } from '../mods/lib/work-folder.mjs';
 
 const FORMS = 'forms.jsonl';
 const RESULT = 'lead-result.txt';
@@ -22,6 +22,7 @@ const MAX_ARG = 4096;
 const MAX_STDIN = 64 * 1024;
 const MAX_INPUT = 64 * 1024;
 const MAX_OTHER = 2000;
+const MAX_REQUEST = 8000;
 const MAX_TEXT = 500;
 const MAX_RUNS = 200;
 const SELF_EXIT_MS = 1000;
@@ -190,6 +191,21 @@ function cmdOpen(root, [slug, kind, file, ...more]) {
   if (text === null) refuse('questions file unreadable');
   let parsed;
   try { parsed = JSON.parse(text); } catch { refuse('questions file is not JSON'); }
+  let request = null;
+  if (isObj(parsed)) {
+    if (Object.keys(parsed).some((k) => k !== 'questions' && k !== 'request')) refuse('questions file has an unknown key');
+    if (Object.hasOwn(parsed, 'request')) {
+      const r = parsed.request;
+      if (typeof r !== 'string' || r.length < 1 || r.length > MAX_REQUEST || r.includes('\0')) refuse('request not accepted');
+      if (kind !== 'ask') refuse('request is for ask forms only');
+      const wp = workParts(slug);
+      const tp = path.relative(path.resolve(root), path.resolve(root, file)).split(path.sep);
+      const inRun = wp !== null && tp[0] === '.company' && tp[1] === 'work' && tp.length > 2 + wp.length && wp.every((p, i) => tp[2 + i] === p);
+      if (!inRun) refuse('request file outside the run');
+      request = r;
+    }
+    parsed = Object.hasOwn(parsed, 'questions') ? parsed.questions : null;
+  }
   const questions = checkQuestions(kind, parsed);
   const rows = loadRows(f);
   const open = openForms(rows);
@@ -200,7 +216,7 @@ function cmdOpen(root, [slug, kind, file, ...more]) {
   let n = 1;
   while (n < 100 && used.has(`f${String(n).padStart(2, '0')}`)) n++;
   if (n > 99) refuse('no free form id');
-  const row = { v: 1, at, ev: 'open', id: `f${String(n).padStart(2, '0')}`, kind, questions };
+  const row = { v: 1, at, ev: 'open', id: `f${String(n).padStart(2, '0')}`, kind, questions, ...(request === null ? {} : { request }) };
   appendRow(f, row);
   const w = handover(['write', slug], root);
   const m = /^wrote (.+)$/m.exec(w.out);
@@ -231,7 +247,9 @@ function cmdRead(root, args) {
   if (!form) refuse('no such form');
   const ans = rows.filter((r) => r.ev === 'answer' && r.id === form.id).pop();
   const view = !ans ? null : json ? ans : { ...ans, answers: ans.answers.map((a) => ({ labels: a.labels, other: a.other === null ? null : shown(a.other) })) };
-  return `${JSON.stringify(form)}\n${view ? `answer: ${JSON.stringify(view)}` : 'answer: none'}\n`;
+  const req = typeof form.request === 'string' ? form.request : null;
+  const formView = { ...form, request: req === null || json ? req : `request (${req.length} chars, sha256:${sha8(req)})` };
+  return `${JSON.stringify(formView)}\n${view ? `answer: ${JSON.stringify(view)}` : 'answer: none'}\n`;
 }
 
 // ---- hook adapters -----------------------------------------------------------------------------------------------

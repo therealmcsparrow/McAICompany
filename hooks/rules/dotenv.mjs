@@ -262,10 +262,65 @@ function commandTokens(command) {
 
 // True when any brace alternative of the spelling names a denied file; unbounded expansion denies.
 function deniesSpelling(text, budget, fromExpansion = false, leadingWild = true) {
+  if (text.includes('\\') && text.includes('{') && deniesAlternatives(text.replace(/\\/g, '/'), budget, fromExpansion, leadingWild)) return true;
+  return deniesAlternatives(text, budget, fromExpansion, leadingWild);
+}
+
+function deniesAlternatives(text, budget, fromExpansion, leadingWild) {
   const alternatives = expandBraces(text, budget);
   if (alternatives === null) return true;
   return alternatives.some((alt) => namesDotenv(baseName(normalizePath(alt)), fromExpansion, leadingWild)
     || (alt.includes('[') && namesDotenv(baseName(alt.replace(/\\/g, '/')), fromExpansion, leadingWild)));
+}
+
+// A Grep glob part opening with `!` excludes paths: it names no file to read, so only a
+// literal dotenv name in it still denies.
+function deniesExclusion(text, budget) {
+  if (typeof text !== 'string' || text === '') return false;
+  if (text.length > MAX_PATH_CHARS) return true;
+  const alternatives = expandBraces(text.replace(/\\/g, '/'), budget);
+  if (alternatives === null) return true;
+  return alternatives.some((alt) => literalDotenv(alt));
+}
+
+// Splits a piece holding both `{` and `}` on commas at brace depth 0, skipping `[...]` classes
+// and escapes. `escape` matches an escape plus the escaped character, one way per host.
+function splitBraceCommas(piece, escape) {
+  const scan = new RegExp(`${escape}|\\[[!^]?\\]?[^\\]]*\\]|[{},]`, 'g');
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (const m of piece.matchAll(scan)) {
+    const t = m[0];
+    if (t === '{') depth++;
+    else if (t === '}') depth = Math.max(0, depth - 1);
+    else if (t === ',' && depth === 0) {
+      parts.push(piece.slice(start, m.index));
+      start = m.index + 1;
+    }
+  }
+  parts.push(piece.slice(start));
+  return parts;
+}
+
+// Splits a Grep glob as the Grep tool does: on whitespace always; a piece holding both `{` and
+// `}` on commas at brace depth 0, any other piece on every comma. The escape rule differs per
+// host, so the parts of both rules are judged.
+function grepGlobParts(raw) {
+  const parts = [];
+  for (const piece of raw.split(/\s+/)) {
+    if (piece === '') continue;
+    if (piece.includes('{') && piece.includes('}')) {
+      for (const escape of ['\\\\,', '\\\\[\\s\\S]']) for (const p of splitBraceCommas(piece, escape)) if (p !== '') parts.push(p);
+    } else for (const p of piece.split(',')) if (p !== '') parts.push(p);
+  }
+  return parts;
+}
+
+// Every part of a Grep glob is judged alone: a `!` part is an exclusion, the rest are paths.
+function deniesGrepGlob(raw, budget) {
+  if (raw.length > MAX_PATH_CHARS) return true;
+  return grepGlobParts(raw).some((part) => (part.startsWith('!') ? deniesExclusion(part.slice(1), budget) : deniesPath(part, budget)));
 }
 
 function deniesPath(raw, budget) {
@@ -384,6 +439,12 @@ function decide(event) {
   if (Array.isArray(tool.paths)) {
     for (const entry of tool.paths) {
       if (!entry || typeof entry !== 'object') continue;
+      if (tool.name === 'Grep' && typeof entry.raw === 'string') {
+        if (deniesGrepGlob(entry.raw, budget)) return true;
+        // A path that resolves to a real file keeps the real-path check.
+        if (entry.exists && (deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget))) return true;
+        continue;
+      }
       if (deniesPath(entry.raw, budget) || deniesPath(entry.expanded, budget) || deniesPath(entry.real, budget)) return true;
     }
   }

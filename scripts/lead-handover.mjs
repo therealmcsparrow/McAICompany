@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// contract: docs/contracts/lead-handoff.md v3.2
+// contract: docs/contracts/lead-handoff.md v3.3
 // uses: docs/contracts/run-state.md v3.0 docs/contracts/idea-flow.md v2.0 docs/contracts/tier-sets.md v1.2
 // Lead hand-over: a PreCompact hook that writes a Lead Handoff at a clean point, a Stop hook that keeps main's context
 // reading, a SubagentStop hook that keeps each Lead agent's peak, a SessionStart hook that resets the current reading for a
@@ -205,7 +205,12 @@ function flowState(root, slug) {
   return { kind, form };
 }
 
-// The newest run that is open: run-state first, else the newest open idea flow.
+// True when the run-state view says the run ended (shipped or stopped). A read error is not "ended": the run stays a candidate so the caller fails closed.
+function runEnded(root, slug, now) {
+  try { return show(root, slug, { now }).state === 'ended'; } catch { return false; }
+}
+
+// The newest run that is open: run-state first, else the newest open idea flow that run-state does not report as ended.
 export function findRun(root, now) {
   const a = active(root, { now });
   if (a.slug) return a.slug;
@@ -225,7 +230,9 @@ export function findRun(root, now) {
     const f = { mtimeMs };
     let st;
     try { st = flowState(root, slug); } catch { continue; }
-    if (st && st.form !== 'ended' && (!best || f.mtimeMs > best.mtime)) best = { slug, mtime: f.mtimeMs };
+    if (!st || st.form === 'ended' || (best && f.mtimeMs <= best.mtime)) continue;
+    if (runEnded(root, slug, now)) continue;
+    best = { slug, mtime: f.mtimeMs };
   }
   return best ? best.slug : null;
 }
