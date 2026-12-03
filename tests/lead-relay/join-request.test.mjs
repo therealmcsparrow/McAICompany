@@ -218,3 +218,161 @@ describe('the resume prompt line stays free of answer and Request text (AC6)', (
     });
   }
 });
+
+// ---- round 1: R-5 plain read, R-2 isolation, request file location, kind, Join path, two join forms -----------------------
+const RUN_STATE = path.join(REPO, 'scripts', 'run-state.mjs');
+const GATE_QS = [{ q: 'Ship it?', header: 'Ship', multi: false, options: [{ label: 'Approve', description: 'ok', result: 'passed' }, { label: 'Stop', description: 'no', result: 'stopped' }] }];
+
+function addRun(fx, id) {
+  const dir = path.join(fx.root, '.company', 'work', id, '01-feature');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(fx.root, '.company', 'work', id, '00-project.md'), 'Other project\n');
+  fs.writeFileSync(path.join(dir, 'run-state.jsonl'), `${JSON.stringify({ v: 1, at: iso(Date.now() - 60000), ev: 'start' })}\n`);
+  return { slug: `${id}/01-feature`, dir };
+}
+
+function openAt(fx, slug, rel, content, kind = 'ask') {
+  const file = path.join(fx.root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(content));
+  return relay(fx, ['open', slug, kind, file]);
+}
+
+function snapshot(dir) {
+  const out = {};
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p); else out[path.relative(dir, p)] = fs.readFileSync(p).toString('base64');
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+describe('round 1 (R-5): plain read never prints the Request', () => {
+  test('plain read of a request form prints a summary line and no Request byte', () => {
+    const fx = fixture();
+    const MARK = 'PLAIN-READ-MARK-7731';
+    const request = `${MARK} line one\nline two ${MARK}`;
+    const qs = joinQs(START_JOIN);
+    const o = openWith(fx, { questions: qs, request });
+    assert.equal(o.code, 0, o.out + o.err);
+    relay(fx, ['answer'], post(qs, 'Start new'));
+    const r = relay(fx, ['read', SLUG, o.id]);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.ok(!r.out.includes(MARK) && !r.err.includes(MARK), 'no Request text in plain read');
+    const sha = /"request":"request \((\d+) chars, sha256:([0-9a-f]{8})\)"/.exec(r.out);
+    assert.ok(sha, `summary line present: ${r.out}`);
+    assert.equal(Number(sha[1]), request.length);
+  });
+
+  test('plain read of an array-form form prints "request":null', () => {
+    const fx = fixture();
+    const qs = joinQs(START_JOIN);
+    const o = openWith(fx, qs);
+    relay(fx, ['answer'], post(qs, 'Start new'));
+    const r = relay(fx, ['read', SLUG, o.id]);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /"request":null/);
+  });
+});
+
+describe('round 1 (R-2): open writes only the named run', () => {
+  test('a request open next to a running gate:ship form and a running Step touches neither run', () => {
+    const fx = fixture();
+    const B = addRun(fx, 'P20261203.000010');
+    const B2 = addRun(fx, 'P20261203.000011');
+    const g = openAt(fx, B.slug, 'gate-q.json', GATE_QS, 'gate:ship');
+    assert.equal(g.code, 0, g.out + g.err);
+    fs.appendFileSync(path.join(B2.dir, 'run-state.jsonl'), `${JSON.stringify({ v: 1, at: iso(Date.now() - 30000), ev: 'sub', role: 'backend-engineer', id: 'abcdef012345', phase: 'start' })}\n`);
+    fs.writeFileSync(path.join(B2.dir, 'lead-handoff-1.md'), 'handoff of B2\n');
+    const beforeB = snapshot(B.dir);
+    const beforeB2 = snapshot(B2.dir);
+    const r = openAt(fx, SLUG, `.company/work/${SLUG}/join-form.json`, { questions: joinQs(START_JOIN), request: REQUEST });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.ok(!/refused/.test(r.out + r.err), 'not refused by the other runs');
+    assert.deepEqual(snapshot(B.dir), beforeB, 'run B unchanged');
+    assert.deepEqual(snapshot(B2.dir), beforeB2, 'run B2 unchanged');
+  });
+});
+
+describe('round 1 (R-2): the request file must sit inside the run', () => {
+  const MARK = 'OUTSIDE-REQ-MARK-4410';
+  const obj = () => ({ questions: joinQs(START_JOIN), request: `${MARK} text` });
+
+  test('a request file at the repo root is refused', () => {
+    const fx = fixture();
+    const r = openAt(fx, SLUG, 'join-form.json', obj());
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out + r.err, /refused: request file outside the run/);
+    assert.ok(!(r.out + r.err).includes(MARK));
+    assert.equal(fs.existsSync(formsFile(fx)), false, 'forms.jsonl unchanged');
+  });
+
+  test('a request file inside another run folder is refused', () => {
+    const fx = fixture();
+    const B = addRun(fx, 'P20261203.000010');
+    const r = openAt(fx, SLUG, `.company/work/${B.slug}/join-form.json`, obj());
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out + r.err, /refused: request file outside the run/);
+    assert.ok(!(r.out + r.err).includes(MARK));
+    assert.equal(fs.existsSync(formsFile(fx)), false, 'forms.jsonl unchanged');
+  });
+
+  test('control: a file without request at the repo root is still accepted', () => {
+    const fx = fixture();
+    const r = openAt(fx, SLUG, 'join-form.json', { questions: joinQs(START_JOIN) });
+    assert.equal(r.code, 0, r.out + r.err);
+  });
+});
+
+describe('round 1: request is for ask forms only', () => {
+  test('request with kind gate:ship is refused, nothing written', () => {
+    const fx = fixture();
+    const r = openAt(fx, SLUG, `.company/work/${SLUG}/gate-form.json`, { questions: GATE_QS, request: 'GATE-REQ-MARK' }, 'gate:ship');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out + r.err, /refused: request is for ask forms only/);
+    assert.ok(!(r.out + r.err).includes('GATE-REQ-MARK'));
+    assert.equal(fs.existsSync(formsFile(fx)), false);
+  });
+
+  test('request with kind idea is refused, nothing written', () => {
+    const fx = fixture();
+    const r = openAt(fx, SLUG, `.company/work/${SLUG}/idea-form.json`, { questions: joinQs(START_JOIN), request: 'IDEA-REQ-MARK' }, 'idea');
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out + r.err, /refused: request is for ask forms only/);
+    assert.ok(!(r.out + r.err).includes('IDEA-REQ-MARK'));
+    assert.equal(fs.existsSync(formsFile(fx)), false);
+  });
+});
+
+describe('round 1 (AC5 Join path): the Request survives ending the setup run', () => {
+  test('after answer and run-state end abort, read --json returns answer and Request byte for byte', () => {
+    const fx = fixture();
+    const qs = joinQs(START_JOIN);
+    const o = openAt(fx, SLUG, `.company/work/${SLUG}/join-form.json`, { questions: qs, request: REQUEST });
+    assert.equal(o.code, 0, o.out + o.err);
+    const id = /^form: (f\d\d)$/m.exec(o.out)?.[1];
+    assert.ok(id);
+    relay(fx, ['answer'], post(qs, `Join ${ID}`));
+    const e = spawnSync(process.execPath, [RUN_STATE, 'end', SLUG, 'abort'], { cwd: fx.root, env, encoding: 'utf8', timeout: 20000 });
+    assert.equal(e.status, 0, (e.stdout ?? '') + (e.stderr ?? ''));
+    const r = readJson(fx, id);
+    assert.equal(r.form.request, REQUEST);
+    assert.equal(Buffer.from(r.form.request).equals(Buffer.from(REQUEST)), true);
+    assert.deepEqual(r.answer.answers, [{ labels: [`Join ${ID}`], other: null }]);
+  });
+});
+
+describe('round 1: two sessions each hold a join form', () => {
+  test('two runs with join forms whose question names its own slug both open', () => {
+    const fx = fixture();
+    const C = addRun(fx, 'P20261203.000012');
+    const form = (slug) => ({ questions: [{ q: `Start a new project or join one? (setup ${slug})`, header: 'Project', multi: false, options: START_JOIN.map(opt) }], request: REQUEST });
+    const a = openAt(fx, SLUG, `.company/work/${SLUG}/join-form.json`, form(SLUG));
+    assert.equal(a.code, 0, a.out + a.err);
+    const c = openAt(fx, C.slug, `.company/work/${C.slug}/join-form.json`, form(C.slug));
+    assert.equal(c.code, 0, c.out + c.err);
+  });
+});
