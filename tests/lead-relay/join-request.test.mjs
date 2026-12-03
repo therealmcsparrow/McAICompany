@@ -427,3 +427,39 @@ describe('round 2 (R-7): the Join pick survives the setup run taking a projects 
     if (mentionsFallback) assert.match(s, /\b(tell|tells|told|ask|asks|show|shows|inform|informs)\b[^.]*\bCEO\b|\bCEO\b[^.]*\b(is told|sees|is asked)\b/i, 'the fallback says the CEO is told');
   });
 });
+
+// ---- round 3 (R-7): the draft-input Join route ends the setup run first, and a Join pick with no printed line is told ----
+describe('round 3 (R-7): draft-input Join route', () => {
+  const flat = fs.readFileSync(path.join(REPO, 'skills', 'pipeline', 'references', 'join-project.md'), 'utf8').replace(/\s+/g, ' ');
+  const bullet = () => {
+    const i = flat.indexOf('- Join: apply');
+    const j = flat.indexOf('- Start new: continue');
+    assert.ok(i >= 0 && j > i, 'the Join bullet exists');
+    return flat.slice(i, j);
+  };
+  const draftPart = () => {
+    const s = bullet();
+    const k = s.indexOf('draft-input');
+    assert.ok(k >= 0, 'the Join bullet names the draft-input route');
+    return s.slice(s.lastIndexOf('A Playbook whose folder'));
+  };
+
+  test('the draft-input route runs `run-state end <setup slug> abort` before `draft-input arg`', () => {
+    const s = draftPart();
+    const end = s.search(/run-state end '<setup slug>' abort/);
+    const arg = s.search(/draft-input arg/);
+    assert.ok(end >= 0, 'the route ends the setup run');
+    assert.ok(arg >= 0, 'the route names draft-input arg');
+    assert.ok(end < arg, 'the setup run is ended before draft-input arg');
+  });
+
+  test('a Join pick that yields no printed project line is told to the CEO as a new project', () => {
+    const s = bullet();
+    assert.match(s, /no `?project:`? line[^.]*\b(tell|tells|told)\b[^.]*CEO|\b(tell|tells|told)\b[^.]*CEO[^.]*no `?project:`? line/i);
+  });
+
+  test('a pick missing from the form list (free-text Other) is Start new and told to the CEO', () => {
+    const s = bullet();
+    assert.match(s, /(Other|free-text|not (one )?of the (form|offered))[^.]*\b(Start new|new project)\b[^.]*\bCEO\b|(Other|free-text)[^.]*\bCEO\b[^.]*\b(Start new|new)\b/i);
+  });
+});
