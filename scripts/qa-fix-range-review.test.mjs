@@ -138,8 +138,8 @@ describe('agents/code-reviewer.md: the Fix-round rules', () => {
     assert.doesNotMatch(front, /^effort: (high|xhigh|max)$/m);
   });
 
-  test('with a Fix base the judging diff is rule-check run --base <Fix base>', () => {
-    const hits = withAll(text, /Fix base/, /rule-check run --base <Fix base>/);
+  test('with a Fix base the judging diff is the Judging diff form with --base <Fix base>, never a plain run', () => {
+    const hits = withAll(text, /Fix base/, /Judging diff/, /--base <Fix base>/, /run --no-tests/, /never a plain `run`/);
     assert.ok(hits.length >= 1);
   });
 
