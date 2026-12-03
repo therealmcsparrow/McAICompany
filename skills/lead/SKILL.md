@@ -62,7 +62,7 @@ An item is finished when its Ship Gate is approved, or, for a brainstorm, when i
 Send only the Roles the request needs. Builders run on sonnet. `aico:code-reviewer` runs opus at medium effort, high for auth, payments, data or migrations.
 
 ## Other Playbooks
-Route here when the request matches: `aico:feature`, `aico:fix`, `aico:audit`, `aico:campaign`, `aico:client`, `aico:content`, `aico:design`, `aico:feedback`, `aico:incident`, `aico:launch`, `aico:maintain`, `aico:refactor`, `aico:report`, `aico:research`, `aico:usability-test`, `aico:vulnscan`, `aico:pentest`, `aico:reprompt`, `aico:brainstorm`.
+Route here when the request matches: `aico:feature`, `aico:fix`, `aico:audit`, `aico:campaign`, `aico:client`, `aico:content`, `aico:design`, `aico:feedback`, `aico:incident`, `aico:launch`, `aico:maintain`, `aico:refactor`, `aico:report`, `aico:research`, `aico:usability-test`, `aico:vulnscan`, `aico:pentest`, `aico:reprompt`, `aico:brainstorm`, `aico:cooler` (informal colleague chat about the project).
 
 ## Superpowers per step
 brainstorming (Brief), writing-plans (Plan), test-driven-development and subagent-driven-development (Build), requesting-code-review (Review), systematic-debugging (bugs), verification-before-completion (Verify), using-git-worktrees (isolation), finishing-a-development-branch (Ship Gate).

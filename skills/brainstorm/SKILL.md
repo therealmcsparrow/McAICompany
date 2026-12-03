@@ -1,7 +1,7 @@
 ---
 name: brainstorm
 description: aico Playbook. Start only when the CEO asks. The CEO pitches an idea, the relevant Roles weigh in over rounds until the CEO says done, then the idea is built, researched, put on the roadmap, kept as nice-to-have or parked.
-argument-hint: <idea | brainstorm or research file>
+argument-hint: <idea | brainstorm, research or cooler file>
 ---
 
 # Playbook: brainstorm
@@ -20,7 +20,7 @@ The CEO has an idea and wants several viewpoints before deciding. Roles think; n
 
 ## Steps
 You (the main session) are the Lead and moderator. Dispatch Roles in the foreground, one task each; each returns its reply in its final message.
-1. Kickoff: read the idea (a file argument: a brainstorm file is reopened; a research report's Verdict and What to do are the idea), `.company/project.md` and `.company/lessons.md` if present. Pick the Roles and tell the CEO in one line: topic, Roles, mode.
+1. Kickoff: read the idea (a file argument: a brainstorm file is reopened; a research report's Verdict and What to do are the idea; a `.company/cooler/` file's Overheard list is the idea), `.company/project.md` and `.company/lessons.md` if present. Pick the Roles and tell the CEO in one line: topic, Roles, mode.
 2. Round: modes are ideas (default: all Roles in parallel, one message, each answering in a short fixed shape: idea, risk, question, or Skip), debate (ideas pass, then each Role answers the sharpest clash, at most 55 words) or moderated (one Role at a time, you pick who speaks next, 3-5 turns). Each task carries the idea, earlier rounds in short and the CEO's answers. A Role may Skip.
 3. After each round show a digest paragraph, record it in the notes file, then ask one AskUserQuestion: up to 3 open questions with options and a recommended default, plus Next round (Recommended) / Change mode / Change Roles / Done, wrap up. No open questions: ask only the Next options.
 4. Close on Done: write a Summary at the top of the notes: the idea in one paragraph, decisions, open questions, size and risk (S/M/L, or "not estimated"). Ask one AskUserQuestion: Create a plan and implement / Research it first / Roadmap / Set aside (then Nice to have, not now / Park for later discussion).
