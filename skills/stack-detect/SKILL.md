@@ -27,14 +27,9 @@ If `stack:` is already filled in `.company/project.md`, use it and stop. Otherwi
 Write the result as one line: `stack: rust(tauri) + ts(react, tanstack-query)`.
 
 ## 2. Use installed skills (if present)
-Load only those matching the task at hand:
-- Go: `golang-*` skills (pick by topic: project-layout, dependency-management, continuous-integration, ...)
-- React/Next: `vercel-react-best-practices`, `vercel-composition-patterns`; TanStack libs: `tanstack-query` / `-router` / `-form` / `-table`
-- TypeScript types: `typescript-advanced-types`
-- Auth anywhere: `auth-implementation-patterns`
-- Anything else: general knowledge plus the project's existing code conventions.
+Stack skills load only when your dispatch names them (`aico:skills-vet`). Otherwise use general knowledge plus the project's existing code conventions.
 
-Check the available-skills list. Never assume a skill exists. If a stack's skills are missing, say so in your final message so the CEO can add them. Never install anything yourself.
+Check the available-skills list. Never assume a skill exists. Missing a stack's skills: say so in your final message so the CEO can run `/aico:skills-vet add`. Never install anything yourself.
 
 ## 3. Tool rules
 Rules for each tool (Must/Should/May, with sources) live in the project ruleset; see `aico:ruleset`.

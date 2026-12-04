@@ -11,6 +11,7 @@ The CEO wants to know the state of a codebase. Read-only: no builders, no code c
 
 ## Roles
 `aico:code-reviewer` (quality, Core/Module/Contract fit), `aico:qa` (coverage, gaps, existing suite, performance budget), `aico:security` (vulnerabilities, dependency audit), `aico:legal` (dependency licences vs project licence, GDPR exposure, EU scope check), `aico:senior-engineer` (ruleset compliance, only when `.company/standards.md` exists).
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 1. Size: say the scope in one line (whole repo, a module, a path). Restate the request in 2-3 lines.

@@ -2,6 +2,10 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## Unreleased
+- Role skills. New Playbook `/aico:skills-vet` (modes `seed`, `add`, `recheck`) vets third-party skills and writes the approved list to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/aico/role-skills.md`, each row pinned by a folder hash. A project can only pick from, or turn off, rows you vetted, in `## Role skills` in `.company/project.md`. Old `## Design skills` lines are not read; re-add them with `/aico:skills-vet add`.
+- The Lead names the approved skills in each dispatch, and Roles load only those. Sourcing rules 4-5 now allow vetted script skills and refs-only use (impeccable); `ui-design` and `stack-detect` no longer hardcode skill names.
+
 ## 1.5.0 — 2026-12-04
 - Cooler fixes: a skip list keeps odd Roles (reprompter, vuln-scanner, reviewers) out of the random pick, a next-speaker rule, and fixed `###`/`####` template headings. The editor gets read-only Bash (git diff/log, gh api, curl to check a source).
 - Past lessons became Role rules in lead, architect, qa, code-reviewer and review: verify "every" claims on real artefacts, estimate from measured times, run commands in the foreground, never call a failure pre-existing without a run at the base commit.

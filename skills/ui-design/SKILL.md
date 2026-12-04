@@ -5,7 +5,7 @@ description: Use when the aico ui-ux-designer or frontend/desktop engineer desig
 
 # UI design
 
-**Use** `impeccable` for design direction, critique and polish; `hallmark` to keep the result from looking AI-generated (a final pass on any new screen or landing page); `frontend-ui-engineering` for building accessible components. Load only what the task needs.
+**Use** the third-party skills your dispatch names (`aico:skills-vet`), only those the task needs; none named = use the Fallback.
 
 **Fallback:** a clear hierarchy (one primary action per view); WCAG 2.2 AA (contrast, focus, keyboard, labels); every state designed (empty, loading, error, success); consistent spacing and type scale from the design tokens; copy via `aico:writing`. Desktop: follow platform conventions (menus, shortcuts, window controls) per OS.
 

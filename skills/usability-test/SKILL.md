@@ -11,6 +11,7 @@ A design, prototype or running product needs testing against its Personas. Read-
 
 ## Roles
 `aico:product-manager` (Personas if missing), `aico:persona-tester`, `aico:hands-on-tester`, `aico:accessibility-tester`, `aico:ux-researcher` and `aico:legal` (only with `real-users`).
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 You (the main session) are the Lead. Dispatch Roles in the foreground, one task each; each returns its result in its final message.

@@ -11,6 +11,7 @@ A product or release goes public. Publishing and deploying always wait for the S
 
 ## Roles
 `aico:product-manager`, `aico:marketer`, `aico:writer`, `aico:legal`, `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist`, `aico:localizer`, `aico:frontend-engineer` (only if a landing page is built), `aico:code-reviewer`, `aico:devops` (publish), and one checker, `aico:editor`.
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 1. Size the request in one line. Unclear request: brief with superpowers:brainstorming, one question at a time (audience, key message, channels, success metric); `aico:product-manager` writes it.

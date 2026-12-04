@@ -52,8 +52,8 @@ Recommend only a candidate that passes all of these; name the commit or release 
 1. Original repository, not a fork, mirror or re-upload.
 2. SPDX id from `license.spdx_id` and the LICENSE file; unclear, `NOASSERTION` or none: reject.
 3. Last commit within 12 months; not archived.
-4. Every bundled text file read (SKILL.md, references, scripts, assets) for network calls, file access outside its purpose, shell commands, `allowed-tools`, `!` injection, instructions that do not match its purpose. A binary or executable asset is listed and is a reason to reject.
-5. No API key, account or browser login; nothing that needs code to run (Python, bun, Chrome, binaries).
+4. Every bundled text file read (SKILL.md, references, scripts, assets) for network calls, file access outside its purpose, shell commands, `allowed-tools`, `!` injection, instructions that do not match its purpose. A binary or executable asset is listed and rejects the skill, except as `refs-only` (see `aico:skills-vet`): Roles then read only its named `.md` files and never invoke the skill.
+5. No API key, account or browser login. A skill that runs code (scripts, `!` commands, Python, Node, bun, Chrome) passes only when step 4 read every script, the report names what runs and what it reads, writes and fetches, and it is pinned by folder hash for CEO approval by name (`aico:skills-vet`).
 6. A skill that fetches URLs at run time only when no offline candidate fits, with the risk named.
 
 Out of budget before all six are done: list the candidate as not vetted; never recommend it.
