@@ -2,6 +2,11 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.5.0 — 2026-12-04
+- Cooler fixes: a skip list keeps odd Roles (reprompter, vuln-scanner, reviewers) out of the random pick, a next-speaker rule, and fixed `###`/`####` template headings. The editor gets read-only Bash (git diff/log, gh api, curl to check a source).
+- Past lessons became Role rules in lead, architect, qa, code-reviewer and review: verify "every" claims on real artefacts, estimate from measured times, run commands in the foreground, never call a failure pre-existing without a run at the base commit.
+- Builder and reviewer rules from another project's lessons: qa and hands-on-tester (every variant and state, real input events, throwaway browser profile, never touch the CEO's credentials), writer (check docs against shipped source and the running app), lead, security-check (client/server sanitise conformance test), performance (budget per output chunk), ui-design (judge colour themes side by side).
+
 ## 1.4.0 — 2026-12-03
 - The cooler is back: `/aico:cooler [topic] [turns=N | listen]`. 2-3 random Roles chat at the water cooler, unmoderated, one line per turn; others walk up or leave. Saved as a script in `.company/cooler/` with an Overheard list; nothing is built. `/aico:brainstorm` takes a cooler file, its Overheard list as the idea.
 
