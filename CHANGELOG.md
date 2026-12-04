@@ -2,7 +2,7 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
-## Unreleased
+## 1.6.0 — 2026-12-04
 - Role skills. New Playbook `/aico:skills-vet` (modes `seed`, `add`, `recheck`) vets third-party skills and writes the approved list to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/aico/role-skills.md`, each row pinned by a folder hash. A project can only pick from, or turn off, rows you vetted, in `## Role skills` in `.company/project.md`. Old `## Design skills` lines are not read; re-add them with `/aico:skills-vet add`.
 - The Lead names the approved skills in each dispatch, and Roles load only those. Sourcing rules 4-5 now allow vetted script skills and refs-only use (impeccable); `ui-design` and `stack-detect` no longer hardcode skill names.
 
