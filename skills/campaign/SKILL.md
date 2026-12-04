@@ -11,6 +11,7 @@ A multi-channel effort with several deliverables. One piece of content: use `con
 
 ## Roles
 `aico:product-manager`, `aico:account-manager` (client words into brief), `aico:market-researcher`, `aico:marketer`, `aico:writer`, `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist`, `aico:localizer`, `aico:legal`, `aico:accessibility-tester`, `aico:persona-tester`, and one checker, `aico:editor`.
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 1. Size the request in one line. Brief with superpowers:brainstorming, one question at a time: goal, audience, key message, channels, deliverables, success metric, budget, deadline. With a client, `aico:account-manager` drafts the brief first.

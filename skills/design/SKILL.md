@@ -11,6 +11,7 @@ A design brief that ends in a delivery package, not a release. Ship means the pa
 
 ## Roles
 `aico:product-manager`, `aico:design-researcher`, `aico:ux-researcher`, `aico:ui-ux-designer`, asset Roles as the brief lists them (`aico:brand-artist`, `aico:motion-artist`, `aico:prompt-artist`, `aico:game-artist`), `aico:frontend-engineer` (only for a requested prototype), `aico:persona-tester`, `aico:hands-on-tester`, `aico:accessibility-tester`, `aico:writer`, `aico:legal`, `aico:code-reviewer` and `aico:security` (prototype code only).
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 1. Size the request in one line. Brief with superpowers:brainstorming, one question at a time; `aico:product-manager` records goal, audience, Personas (propose 2-4 if none), deliverables, platforms, brand constraints, which assets may be AI-generated.

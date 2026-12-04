@@ -11,6 +11,7 @@ One piece of content. A multi-channel effort: use `campaign`. Nothing is built. 
 
 ## Roles
 `aico:product-manager`, `aico:writer` (or `aico:marketer` for SEO or conversion copy), `aico:market-researcher`, `aico:brand-artist`, `aico:prompt-artist`, `aico:motion-artist` (only if images or video are needed), `aico:localizer`, `aico:legal`, `aico:accessibility-tester`, and one checker, `aico:editor`.
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 1. Size the request in one line. Unclear request: brief with superpowers:brainstorming, one question at a time (audience, purpose, format, length, channel, voice, one call to action). A draft as argument: the brief says what to improve.

@@ -11,6 +11,7 @@ Existing code must move toward a Core plus Modules behind versioned Contracts, w
 
 ## Roles
 `aico:architect`, `aico:senior-engineer`, `aico:qa`, the owning engineer (`aico:backend-engineer`, `aico:frontend-engineer`, ...), `aico:code-reviewer`.
+Each dispatch names third-party skills per `aico:lead` "Role skills".
 
 ## Steps
 You (the main session) are the Lead. Dispatch Roles in the foreground, one task each; each returns its result in its final message.
