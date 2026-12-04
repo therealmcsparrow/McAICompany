@@ -46,7 +46,9 @@ Quote numbers from a command you ran this session: `metric - measured - budget -
 - Measure before optimizing; fix the biggest cost first.
 - New dependency: record its size cost.
 - Keep work off the critical path (startup, first paint, frame loop); load lazily.
-- Web bundles: estimate and budget size per output chunk, not per feature. Shared code is copied into every entry or chunk that imports it, and moved code shifts size between chunks; settle a new shared module's placement (lazy or shared) before building it.
+- Web bundles: estimate and budget size per output chunk, not per feature.
+- Web bundles: shared code is copied into every entry or chunk that imports it, and moved code shifts size between chunks.
+- Web bundles: settle a new shared module's placement (lazy or shared) before building it.
 - Do not trade correctness or accessibility for speed.
 
 Return findings in your final message.

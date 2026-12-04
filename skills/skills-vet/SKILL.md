@@ -29,17 +29,22 @@ One Markdown table per list, columns exactly:
 - `pin`: the folder hash (see Hash).
 - `runtime`: `-`, `python` or `node`.
 - `vetted`: `YYYY-MM-DD <vetter>`.
-- Project rows hold only `role | when | skill`, or `off`; `copy`, `mode`, `pin` and `runtime` always come from the user row.
+- Project rows hold only `role | when | skill`; to turn a skill off, put `off` in `when`; `copy`, `mode`, `pin` and `runtime` always come from the user row.
 
 ## Vet record
 Kept in the user list file under `## Vet records`, one block per skill: source repo, version or commit, licence, pin, files read, what runs, network and remote fetch, secrets asked, `!` lines found, verdict, date, vetter. `gitCommitSha` from the plugin file is an extra signal only, never the pin.
 
 ## Hash
-SHA1 of the folder, CR stripped, git blob format, paths sorted bytewise. Bash (`SKILL_DIR` = skill folder):
+SHA1 of the folder, git blob format, paths sorted bytewise. CR is stripped from text files only; a file is binary (hashed as-is) if its first 8000 bytes hold a NUL byte, as in git. Bash (`SKILL_DIR` = skill folder):
 ```sh
 cd "$SKILL_DIR" || exit 1
 find . -type f ! -path './.git/*' | LC_ALL=C sort | while IFS= read -r f; do
-  printf '%s %s\n' "$(tr -d '\r' < "$f" | git hash-object --stdin)" "$f"
+  if [ "$(head -c 8000 "$f" | tr -d '\000' | wc -c)" -ne "$(head -c 8000 "$f" | wc -c)" ]; then
+    h=$(git hash-object --stdin < "$f")
+  else
+    h=$(tr -d '\r' < "$f" | git hash-object --stdin)
+  fi
+  printf '%s %s\n' "$h" "$f"
 done | git hash-object --stdin
 ```
 PowerShell: save as `skillhash.ps1`, run `powershell -File skillhash.ps1 -Dir <folder>`:
@@ -64,13 +69,16 @@ $rels = [string[]]$rels
 $sb = New-Object System.Text.StringBuilder
 foreach ($r in $rels) {
   $bytes = [System.IO.File]::ReadAllBytes((Join-Path $root $r.Substring(2)))
-  $nocr = [byte[]]($bytes -ne 13)
-  if ($null -eq $nocr) { $nocr = [byte[]]@() }
-  [void]$sb.Append((BlobHash $nocr) + ' ' + $r + "`n")
+  $head = [Math]::Min(8000, $bytes.Length)
+  $bin = $false
+  for ($i = 0; $i -lt $head; $i++) { if ($bytes[$i] -eq 0) { $bin = $true; break } }
+  if (-not $bin) { $bytes = [byte[]]($bytes -ne 13) }
+  if ($null -eq $bytes) { $bytes = [byte[]]@() }
+  [void]$sb.Append((BlobHash $bytes) + ' ' + $r + "`n")
 }
 BlobHash ([System.Text.Encoding]::UTF8.GetBytes($sb.ToString()))
 ```
-Both forms print the same value. No hash tool available = mismatch.
+Both forms print the same value. No hash tool available = mismatch. Tested on Windows (Git Bash, PowerShell 5.1); untested on macOS, Linux and pwsh 7.
 
 ## Folder per copy
 - `user`: `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/<skill>`.
