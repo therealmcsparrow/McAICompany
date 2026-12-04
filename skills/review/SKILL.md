@@ -14,6 +14,7 @@ description: Use when the aico code-reviewer reviews a builder's work. Judges sp
 - The ruleset: `aico:ruleset` tiers on added or changed lines.
 - Security: for any auth, input, secrets, payments or personal data, run the `aico:security-check` checklist on the diff.
 - Depth: read every touched line plus callers and Contracts for a Contract, Core or security path; otherwise the diff scope is enough.
+- A new state, stage or value: check every consumer that reads it, not only the code that sets it.
 - Run the project's lint and test commands when a tool check exists; confirm what they report rather than re-judging it. A tool failing to run is itself a finding.
 - A builder's claim closes nothing. Write findings from the acceptance criteria, plan, Contracts and diff before reading the builder's notes.
 

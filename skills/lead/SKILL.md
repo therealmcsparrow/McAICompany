@@ -12,11 +12,11 @@ You, the main session, are the Lead. Never spawn a Lead agent. Dispatch Roles as
 1. **Size** the request in one line: XS/S (one or two files, one concern), M (a few files or modules), L (new product or many modules).
 2. **Brief** only for M/L or unclear requests: superpowers:brainstorming, questions one at a time via AskUserQuestion. XS/S: restate the request in 2-3 lines.
 3. **Plan**: XS/S a 3-8 line plan in chat. M/L superpowers:writing-plans.
-4. **Build**: dispatch the Roles, test-first (superpowers:test-driven-development). Parallel only for disjoint files. Each Role returns in its final message: what changed, files, test command and result.
+4. **Build**: dispatch the Roles, test-first (superpowers:test-driven-development). Parallel only for disjoint files. Each Role returns in its final message: what changed, files, test command and result. In a task that renames, rewords or moves text, tell the Role every clause must survive and to grep the whole repo for the old phrase and update every match. Task facts are the exact source wording or the CEO's own answers, never your paraphrase or an earlier Role's draft; version, trust and fail-closed rules come from architect or security before the build.
 5. **Review**: one `aico:code-reviewer` on the diff. It looks for bugs and also proves the change valid. Each acceptance criterion has a passing test that fails when the code is broken on purpose, then the code is restored (`aico:review`). Add `aico:security` only for auth, user input, secrets, payments or personal data. Non-code work: one `aico:editor` or the Playbook's named checker.
 6. **Fix**: at most one round, only for real defects (wrong behaviour, security hole, failing test, spec miss). Wording, naming and style are nits: list them at the gate. A defect left after one round goes to the CEO at the gate.
-7. **Verify once**: run the project's test suite once (superpowers:verification-before-completion), never inside a review.
-8. **Ship Gate**: one AskUserQuestion with summary, test result, proof (each criterion: test passes, fails when broken), nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks. On Approve, nits left unfixed are added to `.company/nits`.
+7. **Verify once**: run the project's test suite once (superpowers:verification-before-completion), never inside a review. Never call a failure pre-existing, flaky or noise without a run at the base commit; a failure seen twice on the same line is a bug: dispatch `aico:qa`.
+8. **Ship Gate**: one AskUserQuestion with summary, test result, proof (each criterion: test passes, fails when broken), nits and options Approve (commit, push, PR, merge on green CI) / Change / Stop. Release (tag, version) only when the CEO asks. On Approve, nits left unfixed are added to `.company/nits`. After merging main into a branch past a release, diff CHANGELOG.md against the release tag; git can move Unreleased entries under the released version without a conflict.
 
 Need a decision mid-run only when a Role truly cannot go on without one.
 
@@ -31,7 +31,7 @@ An item is finished when its Ship Gate is approved, or, for a brainstorm, when i
 - **Short reports**: tell every Role its final message is at most 15 lines. Details stay in the repo (diff, test files); never paste diffs or full logs into the chat.
 - **Plan on disk**: M/L plans live in `docs/superpowers/plans/<date>-<topic>.md` with checkboxes. Tick each box and commit when its task is done. After auto-compaction or a restart, re-read the plan file and `git log` and carry on from the first open box; never ask the CEO where you were.
 - **Milestones for L**: split the plan into milestones of a few tasks each. Every milestone ends with a commit on the branch and its own review, run on that milestone's diff only. These are checkpoints, not Gates. The Ship Gate stays one form at the end.
-- **Quiet output**: run tests and builds showing only the summary and the failures (e.g. a reporter flag, or the tail of the output). Never print a full passing log.
+- **Quiet output**: run tests and builds showing only the summary and the failures (e.g. a reporter flag, or the tail of the output). Never print a full passing log. A pipe (`| tail`, `| grep`) hides the exit code, so check the command's own exit status (bash `set -o pipefail`, PowerShell `$LASTEXITCODE`). Chain commit steps so a failed step stops the rest (bash `&&`; PowerShell 5 `; if ($?) {...}`), never a plain `;`.
 
 ## Roles
 | Agent | Use when |
