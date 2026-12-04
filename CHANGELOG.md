@@ -249,7 +249,7 @@ Rollback: node scripts/stable.mjs 0.39.0
 - **Five guards check every tool call.** Rules aico used to leave to skill text now run as hooks, in the Lead and in every Step, so a Role cannot skip them. A refused call shows a short reason with a rule ID. The first refusal of each guard shows you one note; later ones are counted. See [Guards](documentation/concepts/guards.md).
 - **Switchboard, `/aico-mods`.** One pane lists every mod and guard, switches the savers on or off and shows the last five refusals. Guards show `locked on`. It writes through aico settings only.
 - **Savings, `/aico-savings`.** Shows the median real tokens per Step of this run next to the runs before the guards. With no data it says `no data` or `unmeasured`.
-- **Token-saving pack mods, Lead session only.** Cache clock (a countdown; it sends no ping and makes no model call), Browser screenshot note (off by default; never shrinks hands-on-tester evidence), Switchboard and Savings. A saver only shows you a note. It never refuses a call, and it cannot override a Role's model, the model floor or the cap. Credit to Ben AI in `NOTICE`.
+- **Token-saving pack mods, Lead session only.** Cache clock (a countdown; it sends no ping and makes no model call), Browser screenshot note (off by default; never shrinks hands-on-tester evidence), Switchboard and Savings. A saver only shows you a note. It never refuses a call, and it cannot override a Role's model, the model floor or the cap. Credit to Ben AI in `NOTICE` (removed in 1.0.0 with the mods).
 - **Off switch.** Launch Claude Code with `AICO_GUARDS=off` and the guards stand down in the Lead session. Steps stay guarded. An agent cannot set it.
 
 ### Changed
