@@ -2,7 +2,7 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
-## Unreleased
+## 1.6.1 — 2026-12-04
 - Fixed: wording nits from the 1.5.0 and 1.6.0 reviews. Lead step 4 is split into short rules, "fail-closed" is now plain words, and "Verify once" names the base-commit run as its one exception. A project row turns a skill off with `off` in `when` (lead, skills-vet).
 - Fixed: the skills-vet folder hash strips CR from text files only; a file with a NUL in its first 8000 bytes is hashed as-is (git's binary rule), same value in bash and PowerShell. The Hash section says it is untested on macOS, Linux and pwsh 7.
 - Changed: the cooler says what happens when the addressed Role is not in the room (it walks up and speaks). The performance web-bundles rule is three bullets. qa and hands-on-tester name the Firefox profile flag next to Chromium's `--user-data-dir`. The writer checks are three short bullets.
