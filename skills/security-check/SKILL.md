@@ -11,6 +11,7 @@ Baseline: OWASP Top 10 (injection, broken auth/access control, XSS, SSRF, insecu
 - **Allow-list, never block-list.** Accept only what is provably safe (exact formats, known keys, same-origin paths); reject or flag everything else. Enumerating dangerous patterns never ends: every "add one more case" fix is a defect.
 - **Parse like the consumer parses.** Use the real parser (CSS, URL, SVG/DOM, YAML) or mirror its rules, including error recovery: unterminated strings and brackets, escapes, comments, whitespace and control characters, case. A check that only sees well-formed input is wrong.
 - **Bound the work.** Size limits before parsing, linear-time patterns (no nested or overlapping quantifiers), a test that worst-case input finishes fast.
+- **One input, two checks.** When a client and a server both sanitise the same input, a conformance test sends real client output through the real server validator, from the first commit.
 - **Test hostile cases first:** malformed and truncated input, encoding tricks, values split across fields, very large input, plus the safe cases that must still pass.
 
 ## Checklist
