@@ -2,6 +2,10 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## Unreleased
+- Note: since 1.6.1 the skills-vet folder hash treats binary files as-is, so pins of approved skill folders that contain binary files no longer match, and the Lead's pin check flags them. If you vetted skills before 1.6.1, run `/aico:skills-vet recheck` once to re-pin.
+- Fixed: the cooler keeps the room at 2-5 people: no walk-up when 5 are there; an addressed Role who walks up into a full room first sends the longest-present colleague off; a name that is not a pickable Role is ignored for the next speaker.
+
 ## 1.6.2 — 2026-12-06
 - Fixed: the Ship Gate Approve step now after the merge switches to main (or removes its worktree if one was used), then deletes the branch on GitHub and locally. Branches no longer pile up (lead, fix, feature, maintain, refactor).
 
