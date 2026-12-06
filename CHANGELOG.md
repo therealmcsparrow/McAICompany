@@ -2,6 +2,9 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
+## 1.6.4 — 2026-12-06
+- Fixed: wording. The 1.6.3 note now says only pins of folders with a binary file that has CR bytes (for example any PNG) stop matching, and that `/aico:skills-vet recheck` re-vets and re-pins after your approval. The cooler says the walk-up and next-speaker list is the step 2 pick list (agents minus skip list), not just the first picks.
+
 ## 1.6.3 — 2026-12-06
 - Note: since 1.6.1 the skills-vet folder hash treats binary files as-is, so pins of approved skill folders that contain a binary file with CR bytes (for example any PNG) no longer match, and the Lead's pin check flags them. If you vetted skills before 1.6.1, run `/aico:skills-vet recheck` once to re-vet and re-pin them. It asks you to approve before it writes a new pin.
 - Fixed: the cooler keeps the room at 2-5 people: no walk-up when 5 are there; an addressed Role who walks up into a full room first sends the longest-present colleague off; a name that is not a pickable Role is ignored for the next speaker.
