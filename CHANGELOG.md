@@ -2,7 +2,7 @@
 
 All notable changes to the aico plugin. Versions follow the plugin's own releases.
 
-## Unreleased
+## 1.6.2 — 2026-12-06
 - Fixed: the Ship Gate Approve step now after the merge switches to main (or removes its worktree if one was used), then deletes the branch on GitHub and locally. Branches no longer pile up (lead, fix, feature, maintain, refactor).
 
 ## 1.6.1 — 2026-12-04
