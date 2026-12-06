@@ -28,7 +28,7 @@ You (the main session) are the Lead. Dispatch Roles in the foreground, one task 
 7. Review: one `aico:code-reviewer` on the diff (add `aico:security` for auth, secrets or personal data).
 8. Fix: at most one round, real defects only. Nits are listed at the gate.
 9. Verify once: run the test suite (superpowers:verification-before-completion).
-10. Ship Gate: one AskUserQuestion with summary, test result, nits, and Approve / Change / Stop. Approve = commit, push, PR, merge on green CI. Release only when the CEO asks.
+10. Ship Gate: one AskUserQuestion with summary, test result, nits, and Approve / Change / Stop. Approve = commit, push, PR, merge on green CI, then once merged switch to main (or remove its worktree if used) and delete the branch on GitHub and locally. Release only when the CEO asks.
 
 ## Output
 The maintenance report, then the upgrade PR after approval. Mention it can be scheduled with `/schedule` (for example monthly).

@@ -16,7 +16,7 @@ You, the main session, are the Lead. Follow the workflow in `aico:lead`; this pa
 5. **Review**: one `aico:code-reviewer` on the diff. It also proves the fix: undoing it on purpose turns the repro test red again, then the code is restored. Add `aico:security` for auth, user input, secrets, payments or personal data.
 6. **Fix round**: at most one, only for real defects (the bug persists, a new failure, a security hole). Nits go to the gate.
 7. **Verify once**: run the full test suite once (superpowers:verification-before-completion).
-8. **Ship Gate**: one AskUserQuestion with the root cause, summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks. On Approve, if the work came from a `.company/` list (roadmap, todo, tofix, cooler, brainstorms, nits, lessons), archive the item and remove it from the list (`aico:lead` "Finished items").
+8. **Ship Gate**: one AskUserQuestion with the root cause, summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI, then once merged switch to main (or remove its worktree if used) and delete the branch on GitHub and locally) / Change / Stop. Release only when the CEO asks. On Approve, if the work came from a `.company/` list (roadmap, todo, tofix, cooler, brainstorms, nits, lessons), archive the item and remove it from the list (`aico:lead` "Finished items").
 
 ## Notes
 - Role reports are at most 15 lines. Test runs show only the summary and the failures (`aico:lead` "Long runs").
