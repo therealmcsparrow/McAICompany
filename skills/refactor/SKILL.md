@@ -23,7 +23,7 @@ You (the main session) are the Lead. Dispatch Roles in the foreground, one task 
    3. One `aico:code-reviewer` on the slice diff (the same tests must pass unchanged).
    4. Fix: at most one round, real defects only (behavior change, broken Contract, failing test). Nits go to the gate.
 4. Verify once: run the full test suite (superpowers:verification-before-completion).
-5. Ship Gate per slice: one AskUserQuestion with summary, test result, nits, and Approve / Change / Stop. Approve = commit, push, PR, merge on green CI.
+5. Ship Gate per slice: one AskUserQuestion with summary, test result, nits, and Approve / Change / Stop. Approve = commit, push, PR, merge on green CI, then once merged switch to main (or remove its worktree if used) and delete the branch on GitHub and locally.
 
 ## Output
 One reviewed, tested PR per slice, plus a Debt list. Follow-up fixes are proposed to the CEO as `/aico:fix` runs, never started.

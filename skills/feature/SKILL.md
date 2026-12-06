@@ -21,7 +21,7 @@ You, the main session, are the Lead. Follow the workflow in `aico:lead`; this pa
 5. **Review**: one `aico:code-reviewer` on the diff. It also proves each acceptance criterion: the test passes, and fails when the code is broken on purpose. Add `aico:security` for auth, user input, secrets, payments or personal data.
 6. **Fix**: at most one round, only for real defects. Nits (wording, naming, style) go to the gate.
 7. **Verify once**: run the full test suite once (superpowers:verification-before-completion).
-8. **Ship Gate**: one AskUserQuestion with summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI) / Change / Stop. Release only when the CEO asks. On Approve, if the work came from a `.company/` list (roadmap, todo, tofix, cooler, brainstorms, nits, lessons), archive the item and remove it from the list (`aico:lead` "Finished items").
+8. **Ship Gate**: one AskUserQuestion with summary, test result, proof, nits and Approve (commit, push, PR, merge on green CI, then once merged switch to main (or remove its worktree if used) and delete the branch on GitHub and locally) / Change / Stop. Release only when the CEO asks. On Approve, if the work came from a `.company/` list (roadmap, todo, tofix, cooler, brainstorms, nits, lessons), archive the item and remove it from the list (`aico:lead` "Finished items").
 
 ## Notes
 - Long runs follow `aico:lead` "Long runs": short Role reports, the plan file on disk with ticked boxes, milestones for L, quiet test output. No CEO action is needed.
